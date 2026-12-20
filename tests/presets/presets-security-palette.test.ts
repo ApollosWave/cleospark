@@ -194,14 +194,14 @@ describe('core sankey, treemap, trace, lineage, cohort, map, and gauge contracts
 
   // Failure mode: TRACE_KIND_COLORS drifts from theme.css or layoutTrace mis-sorts non-finite starts.
   it('uses theme-synced CSS vars for TRACE_KIND_COLORS and normalizes non-finite starts once', () => {
-    expect(TRACE_KIND_COLORS.http).toBe('var(--cs-series-5, #2a6f97)');
-    expect(TRACE_KIND_COLORS.db).toBe('var(--cs-good, #078d4e)');
+    expect(TRACE_KIND_COLORS.http).toBe('var(--cs-series-1, #13acf0)');
+    expect(TRACE_KIND_COLORS.db).toBe('var(--cs-series-2, #10b981)');
     expect(TRACE_KIND_COLORS.view).toBe('var(--cs-series-3, #0d9488)');
     expect(TRACE_KIND_COLORS.internal).toBe('var(--cs-series-8, #475569)');
     expect(TRACE_KIND_COLORS.queue).toBe('var(--cs-warn, #f59e0b)');
     expect(TRACE_KIND_COLORS.error).toBe('var(--cs-poor, #c93b3b)');
     expect(traceSpanColor({ id: '1', label: 'db', kind: 'db', startMs: 0, durationMs: 1 })).toBe(
-      'var(--cs-good, #078d4e)'
+      'var(--cs-series-2, #10b981)'
     );
 
     const layout = layoutTrace([

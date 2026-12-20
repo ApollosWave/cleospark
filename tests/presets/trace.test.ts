@@ -106,13 +106,13 @@ describe('layoutTrace ordering, cycle guard, and math invariants', () => {
   // Failure mode: kind palette maps wrong defaults or fails to sanitize untrusted caller color values.
   it('maps default kinds to theme tokens and sanitizes custom colors', () => {
     expect(traceSpanColor({ id: '1', label: 'h', kind: 'http', startMs: 0, durationMs: 1 })).toBe(
-      'var(--cs-series-5, #2a6f97)'
+      'var(--cs-series-1, #13acf0)'
     );
     expect(traceSpanColor({ id: '2', label: 'hs', kind: 'http_server', startMs: 0, durationMs: 1 })).toBe(
-      'var(--cs-series-5, #2a6f97)'
+      'var(--cs-series-1, #13acf0)'
     );
     expect(traceSpanColor({ id: '3', label: 'd', kind: 'db', startMs: 0, durationMs: 1 })).toBe(
-      'var(--cs-good, #078d4e)'
+      'var(--cs-series-2, #10b981)'
     );
     expect(traceSpanColor({ id: '4', label: 'v', kind: 'view', startMs: 0, durationMs: 1 })).toBe(
       'var(--cs-series-3, #0d9488)'

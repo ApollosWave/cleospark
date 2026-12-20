@@ -44,11 +44,11 @@ export const WORLD_MAP_WIDTH = 720;
 export const WORLD_MAP_HEIGHT = 360;
 export const DEFAULT_MAP_VIEWBOX = `0 0 ${WORLD_MAP_WIDTH} ${WORLD_MAP_HEIGHT}`;
 export const DEFAULT_MAP_RAMP: ReadonlyArray<string> = Object.freeze([
-  '#d7e6f0',
-  '#9bc1db',
-  '#5c95bc',
-  '#2a6f97',
-  '#184a68'
+  '#d8f1fc',
+  '#93dbf9',
+  '#4dc3f5',
+  '#13acf0',
+  '#0a6e9e'
 ]);
 const DEFAULT_EMPTY_COLOR = 'var(--cs-surface-2, #e5e9ee)';
 

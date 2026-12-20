@@ -36,9 +36,9 @@ export interface TraceLayout {
 
 export const TRACE_KIND_COLORS: Readonly<Record<string, string>> = Object.freeze(
   Object.assign(Object.create(null), {
-    http: SERIES_COLORS[4],
-    http_server: SERIES_COLORS[4],
-    db: STATUS_COLORS.good,
+    http: SERIES_COLORS[0],
+    http_server: SERIES_COLORS[0],
+    db: SERIES_COLORS[1],
     view: SERIES_COLORS[2],
     internal: SERIES_COLORS[7],
     queue: STATUS_COLORS.warn,

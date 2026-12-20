@@ -6,7 +6,13 @@ import { gzipSync } from 'node:zlib';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { layoutWorldMap, normalizeIsoCode, renderWorldMapSVG, type MapPaths } from '../../src/lib/map/index.js';
+import {
+  DEFAULT_MAP_RAMP,
+  layoutWorldMap,
+  normalizeIsoCode,
+  renderWorldMapSVG,
+  type MapPaths
+} from '../../src/lib/map/index.js';
 import WorldMap from '../../src/lib/svelte/charts/WorldMap.svelte';
 
 const TINY_PATHS: MapPaths = {
@@ -28,8 +34,12 @@ describe('cleospark/map', () => {
     expect(layout.maxValue).toBe(50);
     expect(layout.activeCount).toBe(2);
     const alpha = layout.regions.find((r) => r.code === '004');
+    const beta = layout.regions.find((r) => r.code === '840');
     expect(alpha?.value).toBe(25);
     expect(alpha?.ratio).toBe(0.5);
+    expect(DEFAULT_MAP_RAMP).toContain('#13acf0');
+    expect(alpha?.color).toBe(DEFAULT_MAP_RAMP[2]);
+    expect(beta?.color).toBe(DEFAULT_MAP_RAMP[4]);
   });
 
   // Failure mode: NaN, Infinity, or negative metrics corrupt maxValue or emit NaN fill/ratios.
