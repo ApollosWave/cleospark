@@ -13,8 +13,14 @@ Zero-dependency charting library for vanilla JS and Svelte 5, with zero-JS SSR s
 
 ## Install
 
+Install the prebuilt tarball directly from GitHub Releases (works with `bun`, `npm`, `pnpm`, and `yarn` with no build step):
+
 ```bash
-npm install cleospark
+bun add https://github.com/ApollosWave/cleospark/releases/download/v0.1.0/cleospark-0.1.0.tgz
+```
+
+```bash
+npm install https://github.com/ApollosWave/cleospark/releases/download/v0.1.0/cleospark-0.1.0.tgz
 ```
 
 Import the stylesheet once at your app root:
