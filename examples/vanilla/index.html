@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>cleospark vanilla example</title>
+    <link rel="stylesheet" href="../../dist/theme.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 28px 20px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        background: var(--cs-bg, #ffffff);
+        color: var(--cs-text, #0f172a);
+      }
+
+      .wrap {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 14px 0;
+      }
+
+      button {
+        border: 1px solid var(--cs-grid, #e2e8f0);
+        background: var(--cs-surface, #f8fafc);
+        color: inherit;
+        border-radius: 4px;
+        padding: 6px 12px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .panel {
+        border: 1px solid var(--cs-grid, #e2e8f0);
+        border-radius: 6px;
+        padding: 16px;
+      }
+    </style>
+  </head>
+  <body class="cs-root" data-chart-theme="light">
+    <div class="wrap">
+      <h1>cleospark vanilla mountChart</h1>
+      <p>
+        Run <code>npm run package</code> first, then serve the repo root over HTTP so the browser can load ES modules.
+      </p>
+
+      <div class="controls">
+        <button id="append-btn" type="button">Append day</button>
+        <button id="reset-btn" type="button">Reset zoom</button>
+        <button id="theme-btn" type="button">Toggle dark theme</button>
+      </div>
+
+      <div id="chart" class="panel"></div>
+    </div>
+
+    <script type="module">
+      import { mountChart } from '../../dist/vanilla/index.js';
+
+      const dayMs = 86400 * 1000;
+      const base = Date.UTC(2026, 0, 1);
+
+      let spec = {
+        id: 'vanilla-demo',
+        title: 'Daily visits vs conversion',
+        kind: 'combo',
+        zoomable: true,
+        height: 300,
+        yAxes: {
+          left: { label: 'Visits' },
+          right: { label: 'Conversion %', position: 'right' }
+        },
+        zones: [{ from: base + 2 * dayMs, to: base + 5 * dayMs, axis: 'x', color: '#1e8e5a', label: 'Target window' }],
+        data: {
+          x: Array.from({ length: 10 }, (_, i) => base + i * dayMs),
+          series: [
+            {
+              id: 'visits',
+              label: 'Visits',
+              kind: 'bar',
+              yAxisId: 'left',
+              color: '#2a6f97',
+              y: [420, 510, 480, 620, 590, 530, 470, 640, 690, 610]
+            },
+            {
+              id: 'conv',
+              label: 'Conversion (%)',
+              kind: 'line',
+              yAxisId: 'right',
+              color: '#d94e28',
+              y: [2.8, 3.1, 2.9, 3.5, 3.3, 3.0, 2.9, 3.6, 3.8, 3.4]
+            }
+          ]
+        }
+      };
+
+      const target = document.getElementById('chart');
+      const handle = mountChart(target, spec);
+
+      document.getElementById('append-btn').addEventListener('click', () => {
+        const nextIdx = spec.data.x.length;
+        const lastVisits = spec.data.series[0].y[nextIdx - 1];
+        const lastConv = spec.data.series[1].y[nextIdx - 1];
+        spec = {
+          ...spec,
+          data: {
+            x: [...spec.data.x, base + nextIdx * dayMs],
+            series: [
+              { ...spec.data.series[0], y: [...spec.data.series[0].y, lastVisits + ((nextIdx * 47) % 140) - 60] },
+              {
+                ...spec.data.series[1],
+                y: [...spec.data.series[1].y, Number((lastConv + ((nextIdx % 3) - 1) * 0.2).toFixed(1))]
+              }
+            ]
+          }
+        };
+        handle.update(spec);
+      });
+
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        handle.resetZoom();
+      });
+
+      document.getElementById('theme-btn').addEventListener('click', () => {
+        const next = document.body.dataset.chartTheme === 'dark' ? 'light' : 'dark';
+        document.body.dataset.chartTheme = next;
+        document.body.dataset.theme = next;
+        spec = { ...spec, theme: next };
+        handle.update(spec);
+      });
+    </script>
+  </body>
+</html>

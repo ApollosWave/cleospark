@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>cleospark SSE fragment demo</title>
+    <link rel="stylesheet" href="../../dist/theme.css" />
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        background: var(--cs-bg);
+        color: var(--cs-text);
+      }
+      .card {
+        max-width: 760px;
+        border: 1px solid var(--cs-grid);
+        background: var(--cs-surface);
+        border-radius: 6px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      button {
+        border: 1px solid var(--cs-grid);
+        background: var(--cs-bg);
+        color: var(--cs-text);
+        border-radius: 4px;
+        padding: 5px 10px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      details {
+        margin-top: 10px;
+        border-top: 1px solid var(--cs-grid);
+        padding-top: 8px;
+        font-size: 13px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--cs-series-2);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 4px 6px;
+        border-bottom: 1px solid var(--cs-grid);
+      }
+    </style>
+  </head>
+  <body class="cs-root" data-chart-theme="light">
+    <div class="card">
+      <div class="row">
+        <strong>Simulated SSE patch into sparkline + world map</strong>
+        <button id="tick" type="button">Push SSE update</button>
+      </div>
+      <div id="spark-slot"></div>
+      <details>
+        <summary>View chart data</summary>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Point</th>
+              <th scope="col">Value</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </details>
+    </div>
+
+    <div class="card">
+      <div id="map-slot"></div>
+    </div>
+
+    <script type="module">
+      import { renderWorldMapSVG } from '../../dist/map/index.js';
+      import { mountSparkline } from '../../dist/sparkline/index.js';
+
+      const worldPaths = await fetch('../../dist/map/world-110m.json').then((r) => r.json());
+      const values = [14, 19, 17, 23, 21, 28, 32, 29];
+      const mapData = [
+        { code: '840', value: 120 },
+        { code: '276', value: 64 },
+        { code: '392', value: 48 },
+        { code: '076', value: 35 }
+      ];
+
+      const spark = mountSparkline(document.getElementById('spark-slot'), {
+        values,
+        width: 240,
+        height: 44,
+        crosshair: true,
+        ariaLabel: 'Live requests sparkline'
+      });
+
+      function render() {
+        spark.update({ values, width: 240, height: 44, crosshair: true, ariaLabel: 'Live requests sparkline' });
+        const rows = document.getElementById('rows');
+        rows.replaceChildren(
+          ...values.map((v, i) => {
+            const tr = document.createElement('tr');
+            const c1 = document.createElement('td');
+            const c2 = document.createElement('td');
+            c1.textContent = String(i + 1);
+            c2.textContent = String(v);
+            tr.append(c1, c2);
+            return tr;
+          })
+        );
+        document.getElementById('map-slot').innerHTML = renderWorldMapSVG(worldPaths, mapData, {
+          ariaLabel: 'Requests by country'
+        });
+      }
+
+      document.getElementById('tick').addEventListener('click', () => {
+        const next = Math.max(8, values[values.length - 1] + ((values.length * 7) % 11) - 4);
+        values.push(next);
+        mapData[0].value += 15;
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>

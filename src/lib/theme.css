@@ -1,0 +1,88 @@
+:where(.cs-root) {
+  --cs-bg: #fff;
+  --cs-surface: #f8fafc;
+  --cs-surface-2: #e5e9ee;
+  --cs-grid: #e2e8f0;
+  --cs-axis: #94a3b8;
+  --cs-text: #0f172a;
+  --cs-text-muted: #64748b;
+  --cs-series-1: #13acf0;
+  --cs-series-2: #10b981;
+  --cs-series-3: #0d9488;
+  --cs-series-4: #f59e0b;
+  --cs-series-5: #2a6f97;
+  --cs-series-6: #d94e28;
+  --cs-series-7: #c93b3b;
+  --cs-series-8: #475569;
+  --cs-good: #078d4e;
+  --cs-warn: var(--cs-series-4);
+  --cs-poor: var(--cs-series-7);
+  --cs-zone-opacity: 0.1;
+  --cs-tooltip-bg: #1b1b1b;
+  --cs-tooltip-fg: #f8fafc;
+  --cs-tooltip-border: #333;
+  --cs-crosshair: #ccc;
+  --cs-selection: #13acf026;
+  --cs-motion-duration: 300ms;
+  --cs-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  box-sizing: border-box;
+  font-family: var(--cs-font, inherit);
+  color: var(--cs-text);
+  font-variant-numeric: tabular-nums;
+}
+:where([data-chart-theme='dark'] .cs-root, .cs-root[data-theme='dark'], .cs-root[data-chart-theme='dark']) {
+  --cs-bg: #0b0f14;
+  --cs-surface: #111827;
+  --cs-surface-2: #1e293b;
+  --cs-grid: #1e293b;
+  --cs-axis: #475569;
+  --cs-text: #f1f5f9;
+  --cs-text-muted: #94a3b8;
+  --cs-series-1: #38bdf8;
+  --cs-series-2: #34d399;
+  --cs-series-3: #2dd4bf;
+  --cs-series-4: #fbbf24;
+  --cs-series-5: #529ec9;
+  --cs-series-6: #ef6f48;
+  --cs-series-7: #e66060;
+  --cs-series-8: #94a3b8;
+  --cs-good: var(--cs-series-2);
+  --cs-crosshair: #64748b;
+  --cs-selection: #38bdf833;
+}
+.cs-tip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  background: var(--cs-tooltip-bg);
+  color: var(--cs-tooltip-fg);
+  border: 1px solid var(--cs-tooltip-border);
+  border-radius: var(--cs-radius, 8px);
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.cs-crosshair,
+.cs-brush {
+  position: absolute;
+  inset-block: 0;
+  pointer-events: none;
+}
+.cs-crosshair {
+  width: 1px;
+  background: var(--cs-crosshair);
+}
+.cs-brush {
+  background: var(--cs-selection);
+  border-inline: 1px solid var(--cs-series-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-root,
+  .cs-root *,
+  .cs-tip {
+    transition: none !important;
+    animation: none !important;
+  }
+}

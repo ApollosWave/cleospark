@@ -1,0 +1,314 @@
+{
+  "generatedAt": "2026-12-20",
+  "environment": {
+    "cpu": "Apple M1 Max",
+    "platform": "darwin-arm64",
+    "node": "v22.23.1"
+  },
+  "themeCssBytes": 819,
+  "sizes": [
+    {
+      "name": "ssr-server-only",
+      "subpath": "cleospark/ssr",
+      "jsBytes": 0,
+      "cssBytes": 0,
+      "themeBytes": 0,
+      "assetBytes": 0,
+      "serverBytes": 9494,
+      "totalBytes": 0,
+      "limitBytes": 0,
+      "over": false,
+      "note": "Server-only HTML/SVG (0 DOM refs); 9,494 B server"
+    },
+    {
+      "name": "theme-css",
+      "subpath": "cleospark/theme.css",
+      "jsBytes": 0,
+      "cssBytes": 819,
+      "themeBytes": 0,
+      "assetBytes": 0,
+      "totalBytes": 819,
+      "limitBytes": 819,
+      "over": false,
+      "note": "Optional light and dark tokens"
+    },
+    {
+      "name": "distribution-bar-standalone",
+      "subpath": "cleospark/distribution-bar",
+      "jsBytes": 901,
+      "cssBytes": 0,
+      "themeBytes": 0,
+      "assetBytes": 0,
+      "totalBytes": 901,
+      "limitBytes": 922,
+      "over": false,
+      "note": "renderDistributionStrip"
+    },
+    {
+      "name": "cohort-standalone",
+      "subpath": "cleospark/cohort",
+      "jsBytes": 1003,
+      "cssBytes": 0,
+      "themeBytes": 0,
+      "assetBytes": 0,
+      "totalBytes": 1003,
+      "limitBytes": 1024,
+      "over": false,
+      "note": "renderCohortGrid"
+    },
+    {
+      "name": "map-standalone",
+      "subpath": "cleospark/map",
+      "jsBytes": 1471,
+      "cssBytes": 0,
+      "themeBytes": 0,
+      "assetBytes": 0,
+      "totalBytes": 1471,
+      "limitBytes": 1638,
+      "over": false,
+      "note": "renderWorldMapSVG (no geometry)"
+    },
+    {
+      "name": "sankey-standalone",
+      "subpath": "cleospark/sankey",
+      "jsBytes": 2138,
+      "cssBytes": 0,
+      "themeBytes": 0,
+      "assetBytes": 0,
+      "totalBytes": 2138,
+      "limitBytes": 2253,
+      "over": false,
+      "note": "layoutSankey"
+    },
+    {
+      "name": "treemap-standalone",
+      "subpath": "cleospark/treemap",
+      "jsBytes": 2114,
+      "cssBytes": 0,
+      "themeBytes": 0,
+      "assetBytes": 0,
+      "totalBytes": 2114,
+      "limitBytes": 2304,
+      "over": false,
+      "note": "renderTreemapSVG"
+    },
+    {
+      "name": "sparkline-standalone",
+      "subpath": "cleospark/sparkline",
+      "jsBytes": 2454,
+      "cssBytes": 0,
+      "themeBytes": 0,
+      "assetBytes": 0,
+      "totalBytes": 2454,
+      "limitBytes": 2560,
+      "over": false,
+      "note": "mountSparkline"
+    },
+    {
+      "name": "lineage-standalone",
+      "subpath": "cleospark/lineage",
+      "jsBytes": 2963,
+      "cssBytes": 0,
+      "themeBytes": 0,
+      "assetBytes": 0,
+      "totalBytes": 2963,
+      "limitBytes": 3277,
+      "over": false,
+      "note": "renderLineageSVG"
+    },
+    {
+      "name": "trace-standalone",
+      "subpath": "cleospark/trace",
+      "jsBytes": 3274,
+      "cssBytes": 0,
+      "themeBytes": 0,
+      "assetBytes": 0,
+      "totalBytes": 3274,
+      "limitBytes": 3584,
+      "over": false,
+      "note": "renderTraceWaterfall"
+    },
+    {
+      "name": "map-world-110m",
+      "subpath": "cleospark/map/world-110m.json",
+      "jsBytes": 0,
+      "cssBytes": 0,
+      "themeBytes": 0,
+      "assetBytes": 25438,
+      "totalBytes": 25438,
+      "limitBytes": 26624,
+      "over": false,
+      "note": "Optional 174-country JSON"
+    },
+    {
+      "name": "vanilla-single",
+      "subpath": "cleospark/vanilla",
+      "jsBytes": 13211,
+      "cssBytes": 0,
+      "themeBytes": 819,
+      "assetBytes": 0,
+      "totalBytes": 14030,
+      "limitBytes": 14336,
+      "over": false,
+      "note": "mountChart + theme.css (8 chart kinds)"
+    },
+    {
+      "name": "svelte-metric-header",
+      "subpath": "cleospark/svelte/metric-header",
+      "jsBytes": 2209,
+      "cssBytes": 668,
+      "themeBytes": 819,
+      "assetBytes": 0,
+      "totalBytes": 3696,
+      "limitBytes": 4096,
+      "over": false,
+      "note": "MetricHeader + CSS + theme.css"
+    },
+    {
+      "name": "svelte-funnel",
+      "subpath": "cleospark/svelte/funnel",
+      "jsBytes": 5433,
+      "cssBytes": 1108,
+      "themeBytes": 819,
+      "assetBytes": 0,
+      "totalBytes": 7360,
+      "limitBytes": 7680,
+      "over": false,
+      "note": "FunnelChart + CSS + theme.css"
+    },
+    {
+      "name": "svelte-donut",
+      "subpath": "cleospark/svelte/donut",
+      "jsBytes": 5658,
+      "cssBytes": 940,
+      "themeBytes": 819,
+      "assetBytes": 0,
+      "totalBytes": 7417,
+      "limitBytes": 8192,
+      "over": false,
+      "note": "DonutChart + CSS + theme.css"
+    },
+    {
+      "name": "svelte-bar",
+      "subpath": "cleospark/svelte/bar",
+      "jsBytes": 19255,
+      "cssBytes": 2161,
+      "themeBytes": 819,
+      "assetBytes": 0,
+      "totalBytes": 22235,
+      "limitBytes": 22528,
+      "over": false,
+      "note": "BarChart (9 modes) + CSS + theme.css"
+    },
+    {
+      "name": "svelte-primitives-minimal",
+      "subpath": "cleospark/svelte/primitives",
+      "jsBytes": 10463,
+      "cssBytes": 802,
+      "themeBytes": 819,
+      "assetBytes": 0,
+      "totalBytes": 12084,
+      "limitBytes": 12288,
+      "over": false,
+      "note": "Chart + AxisX/Y + Grid + ScaledSvg + Line + Crosshair + Tooltip + CSS + theme.css"
+    },
+    {
+      "name": "svelte-combo-bundle",
+      "subpath": "cleospark/svelte/combo",
+      "jsBytes": 15800,
+      "cssBytes": 1499,
+      "themeBytes": 819,
+      "assetBytes": 0,
+      "totalBytes": 18118,
+      "limitBytes": 18432,
+      "over": false,
+      "note": "ComboChart + Tooltip + Legend + CSS + theme.css"
+    },
+    {
+      "name": "svelte-line-combo",
+      "subpath": "cleospark/svelte/line",
+      "jsBytes": 17123,
+      "cssBytes": 1499,
+      "themeBytes": 819,
+      "assetBytes": 0,
+      "totalBytes": 19441,
+      "limitBytes": 19456,
+      "over": false,
+      "note": "LineChart + Tooltip + Legend + CSS + theme.css"
+    }
+  ],
+  "speeds": [
+    {
+      "task": "SSR renderToHTML (6 series x 100 pts)",
+      "runs": 30,
+      "coldMs": 2.51,
+      "p50Ms": 0.24,
+      "p95Ms": 1.15,
+      "output": "11,747 B"
+    },
+    {
+      "task": "SSR renderToSVG stacked area (4 x 120 pts)",
+      "runs": 30,
+      "coldMs": 1.04,
+      "p50Ms": 0.38,
+      "p95Ms": 0.53,
+      "output": "22,998 B"
+    },
+    {
+      "task": "Plot layout + line path (10,000 pts)",
+      "runs": 30,
+      "coldMs": 6.67,
+      "p50Ms": 4.42,
+      "p95Ms": 5.13,
+      "output": "161,936 B path"
+    },
+    {
+      "task": "Quadtree build (180 x 50 = 9,000 pts)",
+      "runs": 20,
+      "coldMs": 12.73,
+      "p50Ms": 5.51,
+      "p95Ms": 11.35,
+      "output": "9,000 pts"
+    },
+    {
+      "task": "Quadtree nearest (100 queries)",
+      "runs": 30,
+      "coldMs": 1.51,
+      "p50Ms": 0.19,
+      "p95Ms": 1.01,
+      "output": "100/100 hits"
+    },
+    {
+      "task": "Sankey layout (8 nodes, 11 links)",
+      "runs": 30,
+      "coldMs": 1.09,
+      "p50Ms": 0.06,
+      "p95Ms": 0.09,
+      "output": "8 nodes, 11 links"
+    },
+    {
+      "task": "Treemap layout (24 leaf nodes)",
+      "runs": 30,
+      "coldMs": 0.92,
+      "p50Ms": 0.02,
+      "p95Ms": 0.04,
+      "output": "24 leaves"
+    },
+    {
+      "task": "Trace waterfall layout (16 spans)",
+      "runs": 30,
+      "coldMs": 0.25,
+      "p50Ms": 0.01,
+      "p95Ms": 0.16,
+      "output": "16 rows"
+    },
+    {
+      "task": "World map SSR (174 countries)",
+      "runs": 30,
+      "coldMs": 1.01,
+      "p50Ms": 0.2,
+      "p95Ms": 0.43,
+      "output": "94,986 B"
+    }
+  ]
+}

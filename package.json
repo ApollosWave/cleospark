@@ -1,0 +1,307 @@
+{
+  "name": "cleospark",
+  "version": "0.1.0",
+  "description": "Zero-dependency, SSR-first charting library for vanilla JS, SSR, and Svelte 5.",
+  "author": "ApollosWave LLC",
+  "license": "BSD-3-Clause",
+  "homepage": "https://github.com/ApollosWave/cleospark#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ApollosWave/cleospark.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ApollosWave/cleospark/issues"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md"
+  ],
+  "exports": {
+    "./core/*": {
+      "types": "./dist/core/*.d.ts",
+      "default": "./dist/core/*.js"
+    },
+    "./ssr": {
+      "types": "./dist/ssr/index.d.ts",
+      "default": "./dist/ssr/index.js"
+    },
+    "./vanilla": {
+      "types": "./dist/vanilla/index.d.ts",
+      "default": "./dist/vanilla/index.js"
+    },
+    "./sparkline": {
+      "types": "./dist/sparkline/index.d.ts",
+      "default": "./dist/sparkline/index.js"
+    },
+    "./distribution-bar": {
+      "types": "./dist/distribution-bar/index.d.ts",
+      "default": "./dist/distribution-bar/index.js"
+    },
+    "./cohort": {
+      "types": "./dist/cohort/index.d.ts",
+      "default": "./dist/cohort/index.js"
+    },
+    "./sankey": {
+      "types": "./dist/sankey/index.d.ts",
+      "default": "./dist/sankey/index.js"
+    },
+    "./trace": {
+      "types": "./dist/trace/index.d.ts",
+      "default": "./dist/trace/index.js"
+    },
+    "./map": {
+      "types": "./dist/map/index.d.ts",
+      "default": "./dist/map/index.js"
+    },
+    "./map/world-110m.json": "./dist/map/world-110m.json",
+    "./treemap": {
+      "types": "./dist/treemap/index.d.ts",
+      "default": "./dist/treemap/index.js"
+    },
+    "./lineage": {
+      "types": "./dist/lineage/index.d.ts",
+      "default": "./dist/lineage/index.js"
+    },
+    "./scatter": {
+      "types": "./dist/scatter/index.d.ts",
+      "default": "./dist/scatter/index.js"
+    },
+    "./radar": {
+      "types": "./dist/radar/index.d.ts",
+      "default": "./dist/radar/index.js"
+    },
+    "./svelte/primitives": {
+      "types": "./dist/svelte/primitives/index.d.ts",
+      "svelte": "./dist/svelte/primitives/index.js",
+      "default": "./dist/svelte/primitives/index.js"
+    },
+    "./svelte/line": {
+      "types": "./dist/svelte/charts/LineChart.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/LineChart.svelte",
+      "default": "./dist/svelte/charts/LineChart.svelte"
+    },
+    "./svelte/combo": {
+      "types": "./dist/svelte/charts/ComboChart.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/ComboChart.svelte",
+      "default": "./dist/svelte/charts/ComboChart.svelte"
+    },
+    "./svelte/area": {
+      "types": "./dist/svelte/charts/StackedAreaChart.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/StackedAreaChart.svelte",
+      "default": "./dist/svelte/charts/StackedAreaChart.svelte"
+    },
+    "./svelte/bar": {
+      "types": "./dist/svelte/charts/BarChart.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/BarChart.svelte",
+      "default": "./dist/svelte/charts/BarChart.svelte"
+    },
+    "./svelte/sparkline": {
+      "types": "./dist/svelte/charts/Sparkline.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/Sparkline.svelte",
+      "default": "./dist/svelte/charts/Sparkline.svelte"
+    },
+    "./svelte/spark-bar": {
+      "types": "./dist/svelte/charts/SparkBar.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/SparkBar.svelte",
+      "default": "./dist/svelte/charts/SparkBar.svelte"
+    },
+    "./svelte/spark-funnel": {
+      "types": "./dist/svelte/charts/SparkFunnel.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/SparkFunnel.svelte",
+      "default": "./dist/svelte/charts/SparkFunnel.svelte"
+    },
+    "./svelte/donut": {
+      "types": "./dist/svelte/charts/DonutChart.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/DonutChart.svelte",
+      "default": "./dist/svelte/charts/DonutChart.svelte"
+    },
+    "./svelte/pie": {
+      "types": "./dist/svelte/charts/PieChart.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/PieChart.svelte",
+      "default": "./dist/svelte/charts/PieChart.svelte"
+    },
+    "./svelte/funnel": {
+      "types": "./dist/svelte/charts/FunnelChart.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/FunnelChart.svelte",
+      "default": "./dist/svelte/charts/FunnelChart.svelte"
+    },
+    "./svelte/gauge": {
+      "types": "./dist/svelte/charts/Gauge.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/Gauge.svelte",
+      "default": "./dist/svelte/charts/Gauge.svelte"
+    },
+    "./svelte/ring-gauge": {
+      "types": "./dist/svelte/charts/RingGauge.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/RingGauge.svelte",
+      "default": "./dist/svelte/charts/RingGauge.svelte"
+    },
+    "./svelte/distribution-bar": {
+      "types": "./dist/svelte/charts/DistributionBar.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/DistributionBar.svelte",
+      "default": "./dist/svelte/charts/DistributionBar.svelte"
+    },
+    "./svelte/distribution-strip": {
+      "types": "./dist/svelte/charts/DistributionStrip.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/DistributionStrip.svelte",
+      "default": "./dist/svelte/charts/DistributionStrip.svelte"
+    },
+    "./svelte/bullet-needle": {
+      "types": "./dist/svelte/charts/BulletNeedle.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/BulletNeedle.svelte",
+      "default": "./dist/svelte/charts/BulletNeedle.svelte"
+    },
+    "./svelte/phase-bar": {
+      "types": "./dist/svelte/charts/PhaseBreakdown.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/PhaseBreakdown.svelte",
+      "default": "./dist/svelte/charts/PhaseBreakdown.svelte"
+    },
+    "./svelte/status-strip": {
+      "types": "./dist/svelte/charts/StatusStrip.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/StatusStrip.svelte",
+      "default": "./dist/svelte/charts/StatusStrip.svelte"
+    },
+    "./svelte/cohort": {
+      "types": "./dist/svelte/charts/CohortGrid.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/CohortGrid.svelte",
+      "default": "./dist/svelte/charts/CohortGrid.svelte"
+    },
+    "./svelte/sankey": {
+      "types": "./dist/svelte/charts/SankeyChart.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/SankeyChart.svelte",
+      "default": "./dist/svelte/charts/SankeyChart.svelte"
+    },
+    "./svelte/trace": {
+      "types": "./dist/svelte/charts/TraceWaterfall.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/TraceWaterfall.svelte",
+      "default": "./dist/svelte/charts/TraceWaterfall.svelte"
+    },
+    "./svelte/map": {
+      "types": "./dist/svelte/charts/WorldMap.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/WorldMap.svelte",
+      "default": "./dist/svelte/charts/WorldMap.svelte"
+    },
+    "./svelte/cohort-pyramid": {
+      "types": "./dist/svelte/charts/CohortPyramid.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/CohortPyramid.svelte",
+      "default": "./dist/svelte/charts/CohortPyramid.svelte"
+    },
+    "./svelte/treemap": {
+      "types": "./dist/svelte/charts/TreemapChart.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/TreemapChart.svelte",
+      "default": "./dist/svelte/charts/TreemapChart.svelte"
+    },
+    "./svelte/lineage": {
+      "types": "./dist/svelte/charts/LineageGraph.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/LineageGraph.svelte",
+      "default": "./dist/svelte/charts/LineageGraph.svelte"
+    },
+    "./svelte/scatter": {
+      "types": "./dist/svelte/charts/ScatterChart.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/ScatterChart.svelte",
+      "default": "./dist/svelte/charts/ScatterChart.svelte"
+    },
+    "./svelte/radar": {
+      "types": "./dist/svelte/charts/RadarChart.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/RadarChart.svelte",
+      "default": "./dist/svelte/charts/RadarChart.svelte"
+    },
+    "./svelte/tooltip": {
+      "types": "./dist/svelte/Tooltip.svelte.d.ts",
+      "svelte": "./dist/svelte/Tooltip.svelte",
+      "default": "./dist/svelte/Tooltip.svelte"
+    },
+    "./svelte/legend": {
+      "types": "./dist/svelte/Legend.svelte.d.ts",
+      "svelte": "./dist/svelte/Legend.svelte",
+      "default": "./dist/svelte/Legend.svelte"
+    },
+    "./svelte/readout": {
+      "types": "./dist/svelte/ReadoutBar.svelte.d.ts",
+      "svelte": "./dist/svelte/ReadoutBar.svelte",
+      "default": "./dist/svelte/ReadoutBar.svelte"
+    },
+    "./svelte/range-slider": {
+      "types": "./dist/svelte/RangeSlider.svelte.d.ts",
+      "svelte": "./dist/svelte/RangeSlider.svelte",
+      "default": "./dist/svelte/RangeSlider.svelte"
+    },
+    "./svelte/metric-header": {
+      "types": "./dist/svelte/MetricHeader.svelte.d.ts",
+      "svelte": "./dist/svelte/MetricHeader.svelte",
+      "default": "./dist/svelte/MetricHeader.svelte"
+    },
+    "./svelte/skeleton": {
+      "types": "./dist/svelte/ChartSkeleton.svelte.d.ts",
+      "svelte": "./dist/svelte/ChartSkeleton.svelte",
+      "default": "./dist/svelte/ChartSkeleton.svelte"
+    },
+    "./svelte/trend-indicator": {
+      "types": "./dist/svelte/TrendIndicator.svelte.d.ts",
+      "svelte": "./dist/svelte/TrendIndicator.svelte",
+      "default": "./dist/svelte/TrendIndicator.svelte"
+    },
+    "./svelte/a11y": {
+      "types": "./dist/svelte/A11yTable.svelte.d.ts",
+      "svelte": "./dist/svelte/A11yTable.svelte",
+      "default": "./dist/svelte/A11yTable.svelte"
+    },
+    "./svelte/theme": {
+      "types": "./dist/svelte/ThemeProvider.svelte.d.ts",
+      "svelte": "./dist/svelte/ThemeProvider.svelte",
+      "default": "./dist/svelte/ThemeProvider.svelte"
+    },
+    "./theme.css": "./dist/theme.css",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "svelte": ">=5.29.0"
+  },
+  "peerDependenciesMeta": {
+    "svelte": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "package": "svelte-kit sync && svelte-package -i src/lib -o dist",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "lint": "prettier --check . && eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "size": "node scripts/check-size.mjs",
+    "size:strict": "node scripts/check-size.mjs --strict",
+    "size:write": "node scripts/check-size.mjs --write src/routes/benchmarks-data.json",
+    "bench": "node scripts/bench-speed.mjs --write src/routes/benchmarks-data.json",
+    "verify": "npm run check && npm run lint && npm run test && npm run package && publint && npm run size:strict"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@sveltejs/adapter-static": "^3.0.8",
+    "@sveltejs/kit": "^2.20.0",
+    "@sveltejs/package": "^2.3.12",
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.0",
+    "happy-dom": "^17.4.4",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "publint": "^0.3.12",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.1.5",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^6.2.0",
+    "vitest": "^3.1.1"
+  }
+}
