@@ -94,7 +94,7 @@
     </svg>
 
     {#if layout.maxValue > 0}
-      <div class="cs-map-legend" aria-label="Scale from {formatValue(0)} to {formatValue(layout.maxValue)}">
+      <div class="cs-map-legend" role="img" aria-label="Scale from {formatValue(0)} to {formatValue(layout.maxValue)}">
         <span class="cs-map-legend-min">{formatValue(0)}</span>
         <span class="cs-map-legend-swatches" aria-hidden="true">
           {#each legendRamp as swatch, idx (idx)}

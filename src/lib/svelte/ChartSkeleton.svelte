@@ -31,9 +31,9 @@
     <span class="cs-skel-ring cs-shimmer" style="width: {ringSize}px; height: {ringSize}px" aria-hidden="true"></span>
   {:else if kind === 'normalized'}
     <div class="cs-skel-norm" aria-hidden="true">
-      <span class="cs-shimmer" style="width: 46%"></span>
-      <span class="cs-shimmer" style="width: 32%"></span>
-      <span class="cs-shimmer" style="width: 22%"></span>
+      <span class="cs-shimmer" style="width: 46%;"></span>
+      <span class="cs-shimmer" style="width: 32%;"></span>
+      <span class="cs-shimmer" style="width: 22%;"></span>
     </div>
   {:else if kind === 'bar' || kind === 'funnel' || kind === 'spark'}
     <div class="cs-skel-bars" aria-hidden="true">

@@ -57,8 +57,10 @@ function collectTime(lo: number, hi: number, s: number): number[] {
     const d = new Date(lo);
     const step = -s;
     let m = Math.floor((d.getUTCFullYear() * 12 + d.getUTCMonth()) / step) * step;
-    for (let t = Date.UTC(1970, m - 23640, 1); t <= hi; t = Date.UTC(1970, (m += step) - 23640, 1)) {
+    for (let t = Date.UTC(1970, m - 23640, 1); t <= hi; ) {
       if (t >= lo) out.push(t);
+      m += step;
+      t = Date.UTC(1970, m - 23640, 1);
     }
     return out;
   }
@@ -149,7 +151,10 @@ export function formatUtcTick(ms: number, spanMs: number, locale = 'en-US', time
   const b = s < 6e4 ? 0 : s < DAY ? 1 : s < 60 * DAY ? 2 : s < 2 * YEAR ? 3 : 4;
   const key = `${locale}|${timeZone}|${b}`;
   let fmt = formatCache.get(key);
-  if (!fmt) formatCache.set(key, (fmt = new Intl.DateTimeFormat(locale, { ...FMT_OPTS[b], timeZone })));
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(locale, { ...FMT_OPTS[b], timeZone });
+    formatCache.set(key, fmt);
+  }
   return fmt.format(ms);
 }
 

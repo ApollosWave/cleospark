@@ -97,7 +97,7 @@
         formatY={(v) => `${v.toFixed(2)}s`}
         ariaLabel="Stacked load delay breakdown"
       />
-      <p class="hint" style="margin-top: 10px">
+      <p class="hint" style="margin-top: 10px;">
         Tip: use multi-line or synced small multiples (Sparklines, KPI Strips and Sync Stack) to compare middle layers.
       </p>
     </section>
@@ -278,7 +278,7 @@
       <div class="controls">
         <button type="button" onclick={appendLivePoint}>Append settlement</button>
         <label class="toggle">
-          <input type="checkbox" checked={followLive} onchange={(e) => toggleFollowLive(e.currentTarget.checked)} />
+          <input type="checkbox" checked={followLive} onchange={(e) => toggleFollowLive(e.currentTarget.checked)}>
           Follow live edge
         </label>
         <span class="hint-inline">

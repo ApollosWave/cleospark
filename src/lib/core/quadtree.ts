@@ -16,7 +16,10 @@ const cIdx = (n: QuadNode, x: number, y: number): number =>
   (x >= (n[0] + n[2]) / 2 ? 1 : 0) + (y >= (n[1] + n[3]) / 2 ? 2 : 0);
 
 function insert(n: QuadNode, pt: QuadPoint, depth: number): void {
-  if (n[5]) return insert(n[5][cIdx(n, pt.x, pt.y)], pt, depth + 1);
+  if (n[5]) {
+    insert(n[5][cIdx(n, pt.x, pt.y)], pt, depth + 1);
+    return;
+  }
   const b = n[4]!;
   if (!b.length || depth >= 24 || (b[0].x === pt.x && b[0].y === pt.y)) {
     b.push(pt);
@@ -24,7 +27,8 @@ function insert(n: QuadNode, pt: QuadPoint, depth: number): void {
   }
   const mx = (n[0] + n[2]) / 2;
   const my = (n[1] + n[3]) / 2;
-  const c = (n[5] = [mk(n[0], n[1], mx, my), mk(mx, n[1], n[2], my), mk(n[0], my, mx, n[3]), mk(mx, my, n[2], n[3])]);
+  const c = [mk(n[0], n[1], mx, my), mk(mx, n[1], n[2], my), mk(n[0], my, mx, n[3]), mk(mx, my, n[2], n[3])];
+  n[5] = c;
   n[4] = null;
   for (const e of b) insert(c[cIdx(n, e.x, e.y)], e, depth + 1);
   insert(c[cIdx(n, pt.x, pt.y)], pt, depth + 1);

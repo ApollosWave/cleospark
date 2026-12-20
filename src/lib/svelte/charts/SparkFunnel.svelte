@@ -75,7 +75,9 @@
           onfocus={(e) => hover.enter(s.index, e.currentTarget)}
           onblur={() => hover.leave(s.index)}
         >
-          <span class="cs-sf-bar" style="height: {(Math.max(0.08, s.ratio) * 100).toFixed(1)}%; background: {s.color}"
+          <span
+            class="cs-sf-bar"
+            style="height: {(Math.max(0.08, s.ratio) * 100).toFixed(1)}%; background: {s.color}"
           ></span>
         </div>
         {#if s.connectorD}

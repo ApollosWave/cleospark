@@ -41,18 +41,19 @@ export interface ChartLayoutProps {
   baseColor?: string;
 }
 
-export interface ChartLayout extends Omit<
-  ChartContext,
-  | 'active'
-  | 'activeIndex'
-  | 'cursorPx'
-  | 'plotEl'
-  | 'toggleSeries'
-  | 'setHover'
-  | 'setZoom'
-  | 'resetZoom'
-  | 'registerQuadtree'
-> {
+export interface ChartLayout
+  extends Omit<
+    ChartContext,
+    | 'active'
+    | 'activeIndex'
+    | 'cursorPx'
+    | 'plotEl'
+    | 'toggleSeries'
+    | 'setHover'
+    | 'setZoom'
+    | 'resetZoom'
+    | 'registerQuadtree'
+  > {
   readonly fullXBounds: ZoomRange;
 }
 

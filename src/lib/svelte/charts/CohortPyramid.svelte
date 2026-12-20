@@ -284,7 +284,10 @@
             <span>{tipLabels.ageLabel}</span>
             <span class="cs-pyr-tip-sub">{tipLabels.cohortLabel}</span>
           </div>
-          {#each [[safeColorA, groupALabel, activeTooltip.groupA], [safeColorB, groupBLabel, activeTooltip.groupB]] as const as [bg, label, val] (label)}
+          {#each [
+            [safeColorA, groupALabel, activeTooltip.groupA],
+            [safeColorB, groupBLabel, activeTooltip.groupB]
+          ] as const as [bg, label, val] (label)}
             <div class="cs-pyr-tip-row">
               <span class="cs-pyr-tip-label">
                 <span class="cs-pyr-swatch" style="background: {bg};"></span>
@@ -414,7 +417,7 @@
     position: absolute;
     inset: auto 0 6px;
     text-align: center;
-    font: 500 10px/1 inherit;
+    font: 500 10px / 1 inherit;
     color: #fff;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     white-space: nowrap;

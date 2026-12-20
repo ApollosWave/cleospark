@@ -33,7 +33,14 @@ export function indexTreemapNodes(nodes: ReadonlyArray<TreemapRect>): {
   const byParent: Record<string, TreemapRect[]> = Object.create(null);
   for (const node of nodes) {
     byId[node.id] = node;
-    if (node.parentId !== null) (byParent[node.parentId] ??= []).push(node);
+    if (node.parentId !== null) {
+      let list = byParent[node.parentId];
+      if (!list) {
+        list = [];
+        byParent[node.parentId] = list;
+      }
+      list.push(node);
+    }
   }
   return { byId, byParent };
 }

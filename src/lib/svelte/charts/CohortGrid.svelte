@@ -112,7 +112,9 @@
   {:else}
     <table class="cs-cohort-table">
       {#if caption}
-        <caption>{caption}</caption>
+        <caption>
+          {caption}
+        </caption>
       {/if}
       <thead>
         <tr>

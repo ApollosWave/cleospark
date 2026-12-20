@@ -111,7 +111,9 @@
     <div class={['cs-phase-canvas', markerLabel && 'has-tag']}>
       {#if lay.total > 0}
         <span class="cs-phase-drop" style="left: {lay.totalPct}%" aria-hidden="true">
-          {#if markerLabel}<span class="cs-phase-tag">{markerLabel}</span>{/if}
+          {#if markerLabel}
+            <span class="cs-phase-tag">{markerLabel}</span>
+          {/if}
         </span>
       {/if}
 
@@ -169,12 +171,16 @@
           </span>
           {#if lay.placeAfterAbove}
             <span class="cs-phase-after is-above" style="left: {lay.aboveLeft}%">
-              {#if afterLabel}<span class="cs-phase-after-label">{afterLabel}</span>{/if}
+              {#if afterLabel}
+                <span class="cs-phase-after-label">{afterLabel}</span>
+              {/if}
               <strong>{fmt(afterValue as number)}</strong>
             </span>
           {:else}
             <span class="cs-phase-after is-inline" style="right: {100 - lay.arrowLeft}%">
-              {#if afterLabel}<span class="cs-phase-after-label">{afterLabel}</span>{/if}
+              {#if afterLabel}
+                <span class="cs-phase-after-label">{afterLabel}</span>
+              {/if}
               <strong>{fmt(afterValue as number)}</strong>
             </span>
           {/if}

@@ -223,7 +223,7 @@ export function mergeBenchmarkData(writePath, patch) {
 async function main() {
   const writePath = parseWritePath();
   if (!existsSync(THEME_PATH)) {
-    throw new Error(`Missing ${THEME_PATH}. Run "npm run package" first.`);
+    throw new Error(`Missing ${THEME_PATH}. Run "bun run package" first.`);
   }
 
   const work = mkdtempSync(join(tmpdir(), 'cleospark-size-'));

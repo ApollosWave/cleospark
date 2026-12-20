@@ -18,10 +18,8 @@
   import BarChartHtml from './BarChartHtml.svelte';
   import BarChartSvg, { type BarChartSvgProps } from './BarChartSvg.svelte';
 
-  interface Props extends Omit<
-    BarChartSvgProps,
-    'data' | 'mode' | 'visibleSeries' | 'resolvedBins' | 'safeBase' | 'fmtY'
-  > {
+  interface Props
+    extends Omit<BarChartSvgProps, 'data' | 'mode' | 'visibleSeries' | 'resolvedBins' | 'safeBase' | 'fmtY'> {
     data?: ColumnarData;
     mode?: BarMode;
     bins?: ReadonlyArray<HistogramBin>;
@@ -82,9 +80,9 @@
 
 {#if loading}
   <div class="cs-root cs-bar-state cs-bar-loading {className}" style="height: {height}px" aria-busy="true">
-    <span class="cs-bar-skel" style="height: 45%"></span>
-    <span class="cs-bar-skel" style="height: 75%"></span>
-    <span class="cs-bar-skel" style="height: 55%"></span>
+    <span class="cs-bar-skel" style="height: 45%;"></span>
+    <span class="cs-bar-skel" style="height: 75%;"></span>
+    <span class="cs-bar-skel" style="height: 55%;"></span>
   </div>
 {:else if isEmpty}
   <div class="cs-root cs-bar-state cs-bar-empty {className}" style="height: {height}px" role="status">

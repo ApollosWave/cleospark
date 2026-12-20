@@ -40,10 +40,18 @@
 {#snippet refTable(rows: readonly D.RefRow[])}
   <div class="box">
     <table>
-      <thead><tr><th scope="col">Option</th><th scope="col">Behavior</th></tr></thead>
+      <thead>
+        <tr>
+          <th scope="col">Option</th>
+          <th scope="col">Behavior</th>
+        </tr>
+      </thead>
       <tbody>
         {#each rows as [key, detail] (key)}
-          <tr><td class="mono">{key}</td><td>{detail}</td></tr>
+          <tr>
+            <td class="mono">{key}</td>
+            <td>{detail}</td>
+          </tr>
         {/each}
       </tbody>
     </table>
@@ -62,7 +70,9 @@
   <nav class="toc" aria-label="On this page">
     <p class="toc-title">On this page</p>
     <div class="toc-links">
-      {#each D.TOC_ITEMS as [id, label] (id)}<a href="#{id}">{label}</a>{/each}
+      {#each D.TOC_ITEMS as [id, label] (id)}
+        <a href="#{id}">{label}</a>
+      {/each}
     </div>
   </nav>
 
@@ -105,8 +115,11 @@
           <table>
             <thead>
               <tr>
-                <th scope="col">Subpath</th><th scope="col" class="num">JS</th><th scope="col" class="num">Total</th>
-                <th scope="col" class="num">CI Cap</th><th scope="col">What it ships</th>
+                <th scope="col">Subpath</th>
+                <th scope="col" class="num">JS</th>
+                <th scope="col" class="num">Total</th>
+                <th scope="col" class="num">CI Cap</th>
+                <th scope="col">What it ships</th>
               </tr>
             </thead>
             <tbody>
@@ -166,8 +179,8 @@
       <h2>Tooltips, sync, zoom, and snippets</h2>
       <p>
         Tooltips portal into <code>document.body</code> so parent overflow never clips them. Each portal flips at chart
-        and viewport edges automatically and mirrors <code>data-theme</code> plus <code>--cs-*</code> variables from its host
-        chart.
+        and viewport edges automatically and mirrors <code>data-theme</code> plus <code>--cs-*</code> variables from its
+        host chart.
       </p>
       <p>
         Share one <code>createSyncGroup()</code> instance to link hover cursors and zoom windows. Enable drag zoom with
@@ -221,8 +234,11 @@
         <table>
           <thead>
             <tr>
-              <th scope="col">Token</th><th scope="col">Live</th><th scope="col">Light</th>
-              <th scope="col">Dark</th><th scope="col">Role</th>
+              <th scope="col">Token</th>
+              <th scope="col">Live</th>
+              <th scope="col">Light</th>
+              <th scope="col">Dark</th>
+              <th scope="col">Role</th>
             </tr>
           </thead>
           <tbody>
@@ -230,8 +246,11 @@
               <tr>
                 <td class="mono">{name}</td>
                 <td>
-                  {#if swatch}<span class="swatch" style="background: var({name})" aria-hidden="true"
-                    ></span>{:else}<span class="muted">value</span>{/if}
+                  {#if swatch}
+                    <span class="swatch" style="background: var({name})" aria-hidden="true"></span>
+                  {:else}
+                    <span class="muted">value</span>
+                  {/if}
                 </td>
                 <td class="mono muted">{light}</td>
                 <td class="mono muted">{dark}</td>

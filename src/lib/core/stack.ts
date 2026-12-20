@@ -56,7 +56,9 @@ export function waterfallLayout(values: ReadonlyArray<number>, totals?: Readonly
       if (i === 0 && v !== 0) run = v;
       return { index: i, start: 0, end: run, value: run, isTotal: true };
     }
-    return { index: i, start: run, end: (run += v), value: v };
+    const start = run;
+    run += v;
+    return { index: i, start, end: run, value: v };
   });
 }
 
@@ -66,7 +68,8 @@ function runningSum(vals: ReadonlyArray<number | null | undefined>): Array<numbe
   return vals.map((v) => {
     if (!isFin(v)) return seen ? sum : null;
     seen = true;
-    return (sum += v);
+    sum += v;
+    return sum;
   });
 }
 

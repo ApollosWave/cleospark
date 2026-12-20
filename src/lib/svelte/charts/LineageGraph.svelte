@@ -67,7 +67,9 @@
   $effect(() => {
     const el = scrollEl;
     if (!el) return;
-    const sync = (w: number) => w > 0 && (containerWidth = w);
+    const sync = (w: number) => {
+      if (w > 0) containerWidth = w;
+    };
     sync(el.clientWidth);
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver((es) => sync(es[0]?.contentRect.width ?? el.clientWidth));
@@ -238,9 +240,13 @@
           >
             <span class="cs-lineage-top">
               <span class="cs-lineage-title">{node.title}</span>
-              {#if node.badge}<span class="cs-lineage-badge">{node.badge}</span>{/if}
+              {#if node.badge}
+                <span class="cs-lineage-badge">{node.badge}</span>
+              {/if}
             </span>
-            {#if node.subtitle}<span class="cs-lineage-sub">{node.subtitle}</span>{/if}
+            {#if node.subtitle}
+              <span class="cs-lineage-sub">{node.subtitle}</span>
+            {/if}
           </button>
         {/each}
       </div>
@@ -248,9 +254,13 @@
 
     <Tooltip open={tipCtx !== null} anchor={anchorRect} class="cs-tip cs-lineage-tip">
       {#if tipCtx}
-        {#if tooltip}{@render tooltip(tipCtx)}{:else}
+        {#if tooltip}
+          {@render tooltip(tipCtx)}
+        {:else}
           <div class="cs-lineage-tip-title">{tipCtx.node.title}</div>
-          {#if tipCtx.node.subtitle}<div class="cs-lineage-tip-sub">{tipCtx.node.subtitle}</div>{/if}
+          {#if tipCtx.node.subtitle}
+            <div class="cs-lineage-tip-sub">{tipCtx.node.subtitle}</div>
+          {/if}
           <div class="cs-lineage-tip-meta">
             <span>{tipCtx.node.stageLabel}</span><span>{labels[tipCtx.node.status]}</span>
           </div>
@@ -405,7 +415,7 @@
     outline-offset: 2px;
   }
   .cs-lineage-badge {
-    font: 600 10px/1.2 inherit;
+    font: 600 10px / 1.2 inherit;
     color: var(--cs-card-accent);
     white-space: nowrap;
   }

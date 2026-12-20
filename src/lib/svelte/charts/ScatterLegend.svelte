@@ -32,7 +32,9 @@
   <div class="cs-sc-keys">
     {#if quadrant?.label}
       <span class="cs-sc-key">
-        <span class="cs-sc-qbox" style="background: {quadrant.color}; opacity: {Math.max(0.25, quadrant.opacity * 2)}"
+        <span
+          class="cs-sc-qbox"
+          style="background: {quadrant.color}; opacity: {Math.max(0.25, quadrant.opacity * 2)}"
         ></span>
         {quadrant.label}
       </span>

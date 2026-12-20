@@ -210,7 +210,9 @@
           <div class="cs-trace-tip-row">
             <span>{formatDurationMs(tooltipRow.span.durationMs)}</span>
             <span>{formatOffsetMs(tooltipRow.offsetMs)}</span>
-            {#if tooltipRow.span.kind}<span>{tooltipRow.span.kind}</span>{/if}
+            {#if tooltipRow.span.kind}
+              <span>{tooltipRow.span.kind}</span>
+            {/if}
             {#if tooltipRow.span.status !== undefined && tooltipRow.span.status !== null}
               <span>{tooltipRow.span.status}</span>
             {/if}

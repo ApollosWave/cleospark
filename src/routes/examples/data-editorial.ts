@@ -88,7 +88,7 @@ const cdnRaw = xMonths.map((_, i) => {
 // 4. Airline Passenger Volume (M passengers) - classic summer-peak / winter-trough Box-Jenkins wave
 const airTrend = xMonths.map((yr, i) => {
   const t = yr - 2015;
-  const shock = Math.exp(-Math.pow((yr - 2020.45) / 0.7, 2)) * 128;
+  const shock = Math.exp(-(((yr - 2020.45) / 0.7) ** 2)) * 128;
   return Number(Math.max(145, 290 + t * 14.2 + Math.sin(i * 0.15) * 2.1 - shock).toFixed(2));
 });
 const airRaw = xMonths.map((_, i) => {

@@ -18,7 +18,9 @@
 <div class="cs-treemap-bar">
   <nav class="cs-treemap-crumbs" aria-label="Treemap hierarchy">
     {#each breadcrumbs as crumb, idx (crumb.id)}
-      {#if idx > 0}<span class="cs-treemap-sep" aria-hidden="true">/</span>{/if}
+      {#if idx > 0}
+        <span class="cs-treemap-sep" aria-hidden="true">/</span>
+      {/if}
       {#if idx < breadcrumbs.length - 1}
         <button
           type="button"

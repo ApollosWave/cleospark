@@ -38,7 +38,9 @@ afterEach(() => {
 const mockRect = (w: number, h: number): DOMRect =>
   ({ left: 0, top: 0, right: w, bottom: h, width: w, height: h, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
 const mkHost = () => document.body.appendChild(document.createElement('div'));
-const hasAll = (s: string, xs: string[]) => xs.forEach((x) => expect(s).toContain(x));
+const hasAll = (s: string, xs: string[]) => {
+  for (const x of xs) expect(s).toContain(x);
+};
 const barSsr = (props: Record<string, unknown>) => renderFn(BarChartSSR, { props }).body;
 
 describe('standalone /sparkline', () => {

@@ -163,6 +163,7 @@
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
               style="height: {height}px"
+              aria-hidden="true"
             >
               <path d={item.connectorD} fill={item.color} fill-opacity="0.22" />
             </svg>

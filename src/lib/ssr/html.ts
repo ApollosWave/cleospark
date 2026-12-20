@@ -37,12 +37,16 @@ export function renderPlotHtml(spec: PlotLayoutSpec, m: PlotLayout): string {
   const { yAxes, yAxis, xAxis } = spec;
   let nfLoc: string | undefined;
   let nf: Intl.NumberFormat;
-  const scalar = (v: number, loc?: string): string =>
-    loc
-      ? (loc === nfLoc ? nf : (nf = new Intl.NumberFormat((nfLoc = loc), { maximumFractionDigits: 2 }))).format(v)
-      : Math.abs(v) >= 1e3
-        ? formatSI(v)
-        : fmtCoord(v);
+  const scalar = (v: number, loc?: string): string => {
+    if (loc) {
+      if (loc !== nfLoc) {
+        nfLoc = loc;
+        nf = new Intl.NumberFormat(loc, { maximumFractionDigits: 2 });
+      }
+      return nf.format(v);
+    }
+    return Math.abs(v) >= 1e3 ? formatSI(v) : fmtCoord(v);
+  };
 
   let grid = '';
   let ov = '';

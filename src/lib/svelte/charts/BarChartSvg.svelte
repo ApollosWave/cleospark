@@ -144,8 +144,12 @@
 {#snippet divList(list: OverlayDiv[])}
   {#each list as el, i (i)}
     <div class={el.c} style={el.s} aria-hidden="true">
-      {#if el.bg}<span class="cs-zone-bg cs-p cs-f" style={el.bg}></span>{/if}
-      {#if el.t}<span class={el.tc} style={el.ts}>{el.t}</span>{/if}
+      {#if el.bg}
+        <span class="cs-zone-bg cs-p cs-f" style={el.bg}></span>
+      {/if}
+      {#if el.t}
+        <span class={el.tc} style={el.ts}>{el.t}</span>
+      {/if}
     </div>
   {/each}
 {/snippet}
@@ -177,15 +181,25 @@
           class={[view.xTickCls, !p.xTick && angle < 0 && 'is-ang-neg', !p.xTick && angle > 0 && 'is-ang-pos']}
           style="{tk.s};{angle ? `--cs-ta:${angle}deg` : ''}"
         >
-          {#if p.xTick}{@render p.xTick({ value: tk.val, index: i, label: tk.label, angle })}{:else}{tk.label}{/if}
+          {#if p.xTick}
+            {@render p.xTick({ value: tk.val, index: i, label: tk.label, angle })}
+          {:else}
+            {tk.label}
+          {/if}
         </span>
       {/each}
-      {#if p.xAxis?.label}<span class="cs-axis-label-x cs-p cs-tk">{p.xAxis.label}</span>{/if}
+      {#if p.xAxis?.label}
+        <span class="cs-axis-label-x cs-p cs-tk">{p.xAxis.label}</span>
+      {/if}
     </div>
     {#if view.yAxis}
       <div class={view.yAxis.c} aria-hidden="true">
-        {#each view.yAxis.ticks as tk, ti (ti)}<span class={view.yAxis.tc} style={tk.s}>{tk.v}</span>{/each}
-        {#if view.yAxis.l}<span class={view.yAxis.lc}>{view.yAxis.l}</span>{/if}
+        {#each view.yAxis.ticks as tk, ti (ti)}
+          <span class={view.yAxis.tc} style={tk.s}>{tk.v}</span>
+        {/each}
+        {#if view.yAxis.l}
+          <span class={view.yAxis.lc}>{view.yAxis.l}</span>
+        {/if}
       </div>
     {/if}
     <svg class="cs-scaled-svg cs-bar-svg-el" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -234,7 +248,9 @@
     </svg>
     {#if view.ov.length > 0}
       <div class="cs-bar-ov" aria-hidden="true">
-        {#each view.ov as o (o.k)}<span class={o.c} style={o.s}>{o.t}</span>{/each}
+        {#each view.ov as o (o.k)}
+          <span class={o.c} style={o.s}>{o.t}</span>
+        {/each}
       </div>
     {/if}
     {@render divList(view.frame.over)}
@@ -250,7 +266,9 @@
             {#each buildBarTipRows(ctx, active, viewInput, tipVal) as row (row.k)}
               <div class={['cs-bar-tip-row', row.sub && 'cs-bar-tip-sub']}>
                 <span class="cs-bar-tip-name">
-                  {#if row.sw}<span class="cs-bar-tip-sw" style={row.sw}></span>{/if}
+                  {#if row.sw}
+                    <span class="cs-bar-tip-sw" style={row.sw}></span>
+                  {/if}
                   {row.label}
                 </span>
                 <span class={row.sub ? undefined : 'cs-bar-tip-val'}>{row.val}</span>
@@ -262,7 +280,11 @@
     {/if}
   {/snippet}
   {#snippet below()}
-    {#if p.legend}{@render p.legend()}{:else if p.showLegend}<Legend />{/if}
+    {#if p.legend}
+      {@render p.legend()}
+    {:else if p.showLegend}
+      <Legend />
+    {/if}
   {/snippet}
 </Chart>
 

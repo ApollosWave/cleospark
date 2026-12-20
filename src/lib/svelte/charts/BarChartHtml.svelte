@@ -107,7 +107,9 @@
           <div class="cs-track-rail">
             <div class="cs-track-fill" style="width: {row.valPct}%; background: {row.fill}"></div>
           </div>
-          {#if p.showTotals ?? true}<span class="cs-bar-total">{p.fmtY(row.val)}</span>{/if}
+          {#if p.showTotals ?? true}
+            <span class="cs-bar-total">{p.fmtY(row.val)}</span>
+          {/if}
         </div>
       {:else}
         <div class="cs-bar-row">
@@ -118,13 +120,19 @@
                 <div class="cs-hbar-seg" style="width: {seg.pct}%; background: {seg.fill}"></div>
               {/each}
             </div>
-            {#if p.showTotals ?? true}<span class="cs-bar-total">{p.fmtY(row.rowSum)}</span>{/if}
+            {#if p.showTotals ?? true}
+              <span class="cs-bar-total">{p.fmtY(row.rowSum)}</span>
+            {/if}
           </div>
         </div>
       {/if}
     {/each}
   {/if}
-  {#if p.legend}{@render p.legend()}{:else if p.showLegend}<Legend series={p.data.series} />{/if}
+  {#if p.legend}
+    {@render p.legend()}
+  {:else if p.showLegend}
+    <Legend series={p.data.series} />
+  {/if}
 </div>
 
 <style>

@@ -211,7 +211,7 @@ export function buildBarTipRows(
     sw: barTipSwatchStyle(ctx, it.series, it.y, it.pointIndex, opts)
   }));
   if (a.mode === 'slice') {
-    a.missing.forEach((m, i) => rows.push({ k: `m:${i}`, label: m, val: '—', sub: true }));
+    for (let i = 0; i < a.missing.length; i++) rows.push({ k: `m:${i}`, label: a.missing[i], val: '—', sub: true });
   }
   return rows;
 }

@@ -81,20 +81,34 @@
   </a>
 {/snippet}
 
-{#if prevEx}{@render edgeArrow('prev', 'Previous', prevEx)}{/if}
-{#if nextEx}{@render edgeArrow('next', 'Next', nextEx)}{/if}
+{#if prevEx}
+  {@render edgeArrow('prev', 'Previous', prevEx)}
+{/if}
+{#if nextEx}
+  {@render edgeArrow('next', 'Next', nextEx)}
+{/if}
 
 <section class="stage">
   {#key example.slug}
-    {#if example.slug === 'seasonal-editorial' || example.slug === 'cohort-pyramid' || example.slug === 'spaghetti-highlight' || example.slug === 'zoomable-treemap'}
+    {#if example.slug === 'seasonal-editorial' ||
+      example.slug === 'cohort-pyramid' ||
+      example.slug === 'spaghetti-highlight' ||
+      example.slug === 'zoomable-treemap'}
       <EditorialSection slug={example.slug} />
     {:else if example.slug === 'dual-y-combo'}
       <CombosSection />
-    {:else if example.slug === 'stacked-spline-area' || example.slug === 'tooltips-live' || example.slug === 'sparklines-sync'}
+    {:else if example.slug === 'stacked-spline-area' ||
+      example.slug === 'tooltips-live' ||
+      example.slug === 'sparklines-sync'}
       <AreaTooltipsSection slug={example.slug} />
-    {:else if example.slug === 'bar-charts' || example.slug === 'gauges-status' || example.slug === 'distribution-strips' || example.slug === 'pie-donut-linked'}
+    {:else if example.slug === 'bar-charts' ||
+      example.slug === 'gauges-status' ||
+      example.slug === 'distribution-strips' ||
+      example.slug === 'pie-donut-linked'}
       <BarsGaugesSection slug={example.slug} />
-    {:else if example.slug === 'cohort-retention' || example.slug === 'vertical-funnel' || example.slug === 'flows-lineage'}
+    {:else if example.slug === 'cohort-retention' ||
+      example.slug === 'vertical-funnel' ||
+      example.slug === 'flows-lineage'}
       <CommerceFlowsSection slug={example.slug} />
     {:else if example.slug === 'trace-geo'}
       <TraceGeoSection />

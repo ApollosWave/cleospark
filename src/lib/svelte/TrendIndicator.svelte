@@ -26,7 +26,13 @@
   );
 </script>
 
-<span class="cs-root cs-trend cs-trend-{tone} {className}" data-dir={dir} data-trend={tone} aria-label={computedAria}>
+<span
+  class="cs-root cs-trend cs-trend-{tone} {className}"
+  role="img"
+  data-dir={dir}
+  data-trend={tone}
+  aria-label={computedAria}
+>
   <span class="cs-trend-val">{text}</span>
   {#if label}
     <span class="cs-trend-label">{label}</span>

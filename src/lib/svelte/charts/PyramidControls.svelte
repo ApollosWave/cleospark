@@ -137,7 +137,7 @@
         aria-label="Timeline step"
         aria-valuetext={p.formatStep(p.currentYear)}
         oninput={handleSlider}
-      />
+      >
       <span>{p.formatStep(p.years[p.years.length - 1])}</span>
     </div>
   {/if}
@@ -178,7 +178,7 @@
   .cs-pyr-arrow {
     width: 30px;
     height: 30px;
-    font: 300 22px/1 inherit;
+    font: 300 22px / 1 inherit;
   }
   .cs-pyr-play,
   .cs-pyr-pin {
@@ -193,7 +193,7 @@
   .cs-pyr-pin {
     border-color: var(--cs-text, #0f172a);
     background: var(--cs-surface, #f8fafc);
-    font: 600 11px/1 inherit;
+    font: 600 11px / 1 inherit;
   }
   .cs-pyr-play.is-playing,
   .cs-pyr-play:hover:not(:disabled),

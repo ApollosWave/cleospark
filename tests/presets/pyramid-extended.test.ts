@@ -37,7 +37,11 @@ function mountComp<P extends object>(Comp: unknown, props: P): { host: HTMLDivEl
   const handle = mount(Comp as never, { target: host, props: props as never });
   flushSync();
   let active = true;
-  const destroy = () => active && ((active = false), unmount(handle));
+  const destroy = () => {
+    if (!active) return;
+    active = false;
+    unmount(handle);
+  };
   cleanups.push(destroy);
   return { host, destroy };
 }

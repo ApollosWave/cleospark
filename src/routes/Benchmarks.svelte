@@ -79,7 +79,8 @@
   <p class="bench-foot">
     Generated {generatedAt} with <code>npm run size:write</code> and <code>npm run bench</code>. Sizes use Vite (<code>
       es2022
-    </code>) and esbuild minify with <code>svelte</code> externalized (<code>theme.css</code> is
+    </code
+    >) and esbuild minify with <code>svelte</code> externalized (<code>theme.css</code> is
     <code>{fmtBytes(themeCssBytes)}</code>). Speed tests run 30 warm passes after 1 cold pass (20 warm passes for
     quadtree build).
   </p>

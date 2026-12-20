@@ -178,7 +178,7 @@
           bind:value={spaghettiQuery}
           placeholder="Type to filter"
           aria-label="Filter trajectories by name"
-        />
+        >
         <span class="hint-inline">{filteredSpaghetti.series.length} of {spaghettiData.series.length} trajectories</span>
       </div>
       <LineChart

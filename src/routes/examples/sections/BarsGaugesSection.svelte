@@ -101,11 +101,11 @@
       <p class="sub-desc">Stacked channel bars paired with a cumulative running total toggle and empty state.</p>
       <div class="controls">
         <label class="toggle">
-          <input type="checkbox" bind:checked={useCumulative} />
+          <input type="checkbox" bind:checked={useCumulative}>
           Cumulative running total
         </label>
         <label class="toggle">
-          <input type="checkbox" bind:checked={showEmpty} />
+          <input type="checkbox" bind:checked={showEmpty}>
           Preview empty range
         </label>
       </div>
@@ -264,7 +264,7 @@
 {:else if slug === 'pie-donut-linked'}
   <div class="controls">
     <label class="toggle">
-      <input type="checkbox" bind:checked={hideZeroRows} />
+      <input type="checkbox" bind:checked={hideZeroRows}>
       Hide zero-value rows
     </label>
   </div>
@@ -304,7 +304,8 @@
           <span>{fmtUsd(donutItems[donutActive].value)}</span>
         {:else}
           <span>
-            {activeSliceCount} active slices, {zeroSliceCount} zero-value services. Hover either chart or any row to sync.
+            {activeSliceCount} active slices, {zeroSliceCount} zero-value services. Hover either chart or any row to
+            sync.
           </span>
         {/if}
       </div>

@@ -137,7 +137,9 @@
         <span class="cs-tm-sub" style="--tm-c: {child.node.color};" data-sub-id={child.node.id}>
           <span class="cs-tm-sub-head">
             <span class="cs-tm-sub-name">{child.node.label}</span>
-            {#if child.stageW >= 16}<span class="cs-tm-sub-val">{formatValue(child.node.value)}</span>{/if}
+            {#if child.stageW >= 16}
+              <span class="cs-tm-sub-val">{formatValue(child.node.value)}</span>
+            {/if}
           </span>
           <span class="cs-tm-sub-body">
             {@render nestedChildren(child.node, relDepth + 1, child.stageW, child.stageH)}
@@ -149,7 +151,9 @@
           style="--tm-c: {child.node.color}; --tm-mix: {child.mix}%;"
           data-sub-id={child.node.id}
         >
-          {#if child.stageW >= 7 && child.stageH >= 8.5}<span class="cs-tm-cell-name">{child.node.label}</span>{/if}
+          {#if child.stageW >= 7 && child.stageH >= 8.5}
+            <span class="cs-tm-cell-name">{child.node.label}</span>
+          {/if}
           {#if child.stageW >= 8.5 && child.stageH >= 14}
             <span class="cs-tm-cell-val">{formatValue(child.node.value)}</span>
           {/if}
@@ -208,7 +212,9 @@
               {#if item.box.width >= 6 && item.box.height >= 7}
                 <span class="cs-tm-head">
                   <span class="cs-tm-name">{item.node.label}</span>
-                  {#if item.box.width >= 11}<span class="cs-tm-val">{formatValue(item.node.value)}</span>{/if}
+                  {#if item.box.width >= 11}
+                    <span class="cs-tm-val">{formatValue(item.node.value)}</span>
+                  {/if}
                 </span>
               {/if}
               {#if maxDepth > 1 && item.box.width >= 6 && item.box.height >= 12}

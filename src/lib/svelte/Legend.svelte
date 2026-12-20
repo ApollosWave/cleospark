@@ -36,10 +36,12 @@
       data-visible={isVis(spec)}
       onclick={(e) => onClick(spec, e)}
     >
-      {#if item}{@render item(spec, isVis(spec), idx)}{:else}<span
-          class="cs-legend-swatch"
-          style="background:{seriesColor(spec, idx)}"
-        ></span><span>{spec.label ?? spec.id}</span>{/if}
+      {#if item}
+        {@render item(spec, isVis(spec), idx)}
+      {:else}
+        <span class="cs-legend-swatch" style="background:{seriesColor(spec, idx)}"></span
+        ><span>{spec.label ?? spec.id}</span>
+      {/if}
     </button>
     {#if spec.comparison && spec.comparisonLabel}
       <span class="cs-legend-cmp" data-comparison-of={spec.id} data-visible={isVis(spec)}>

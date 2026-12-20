@@ -135,7 +135,10 @@ const nfCache = new Map<string, Intl.NumberFormat>();
 export function fmtN(v: number, loc: string): string {
   if (!Number.isFinite(v)) return '—';
   let f = nfCache.get(loc);
-  if (!f) nfCache.set(loc, (f = new Intl.NumberFormat(loc, { maximumFractionDigits: 2 })));
+  if (!f) {
+    f = new Intl.NumberFormat(loc, { maximumFractionDigits: 2 });
+    nfCache.set(loc, f);
+  }
   return f.format(v);
 }
 

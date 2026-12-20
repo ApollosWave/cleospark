@@ -180,7 +180,7 @@ Exact subpaths come from `package.json`. CI caps below are enforced by `npm run 
 
 ## Examples
 
-- Interactive showcase (16 multi-demo pages with 30+ interactive charts, light by default with a header dark toggle) and full API docs at `/docs`: run `npm run dev` and open `/`.
+- Interactive showcase (16 multi-demo pages with 30+ interactive charts, light by default with a header dark toggle) and full API docs at `/docs`: run `bun run dev` and open `/`.
 - Vanilla JS zero-build page: see [examples/vanilla/index.html](examples/vanilla/index.html).
 - Datastar SSE live-streaming demo: see [examples/datastar-sse/README.md](examples/datastar-sse/README.md).
 - Rails ERB and Stimulus guide: see [examples/rails-erb/README.md](examples/rails-erb/README.md).
@@ -189,21 +189,21 @@ Exact subpaths come from `package.json`. CI caps below are enforced by `npm run 
 
 ```bash
 dictator lint .
-npm run verify
+bun run verify
 ```
 
 Individual commands:
 
 ```bash
-npm run check
-npm run lint
-npm run test
-npm run package
-npx --no-install publint
-npm run size
-npm run size:strict
-npm run size:write
-npm run bench
+bun run check
+bun run lint
+bun run test
+bun run package
+bunx --no-install publint
+bun run size
+bun run size:strict
+bun run size:write
+bun run bench
 ```
 
 ## License and Attribution

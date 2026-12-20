@@ -59,7 +59,10 @@
 
   const actions = {
     setHover(x: XDatum | null, pt?: TooltipContext | null, ptr?: readonly [number, number]): void {
-      if (pt !== undefined) return commit(pt, true, ptr);
+      if (pt !== undefined) {
+        commit(pt, true, ptr);
+        return;
+      }
       hoverAt(x, true, ptr);
     },
     setZoom(range: ZoomRange | null): void {

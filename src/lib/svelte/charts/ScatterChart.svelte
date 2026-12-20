@@ -206,7 +206,9 @@
     />
 
     <div class="cs-sc-frame" style="height: {height}px; padding: 14px 18px {xLabel ? 42 : 28}px {yLabel ? 56 : 46}px">
-      {#if yLabel}<span class="cs-sc-ylabel">{yLabel}</span>{/if}
+      {#if yLabel}
+        <span class="cs-sc-ylabel">{yLabel}</span>
+      {/if}
       <div class="cs-sc-plot" bind:this={stageEl}>
         {#if layout.quadrant}
           <div
@@ -218,7 +220,10 @@
         {/if}
         {#if resolvedGrid.horizontal}
           {#each layout.yTicks as tk (tk.value)}
-            <span class={['cs-sc-gh', resolvedGrid.dashed && 'is-dash']} style="top:{tk.pct}%" aria-hidden="true"
+            <span
+              class={['cs-sc-gh', resolvedGrid.dashed && 'is-dash']}
+              style="top:{tk.pct}%"
+              aria-hidden="true"
             ></span>
           {/each}
         {/if}
@@ -305,7 +310,9 @@
           {#each layout.xTicks as tk (tk.value)}
             <span class="cs-sc-tx" style="left:{tk.pct}%">{fmtXVal(tk.value)}</span>
           {/each}
-          {#if xLabel}<span class="cs-sc-xlabel">{xLabel}</span>{/if}
+          {#if xLabel}
+            <span class="cs-sc-xlabel">{xLabel}</span>
+          {/if}
         </div>
       </div>
     </div>

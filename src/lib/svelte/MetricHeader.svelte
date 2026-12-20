@@ -45,7 +45,9 @@
         onpointerleave={() => (open = false)}
         onfocus={openTip}
         onblur={() => (open = false)}
-        onkeydown={(e) => e.key === 'Escape' && open && (open = false)}
+        onkeydown={(e) => {
+          if (e.key === 'Escape' && open) open = false;
+        }}
       >
         {p.title}
       </button>

@@ -8,10 +8,10 @@ const AGES = Array.from({ length: 19 }, (_, i) => i * 5);
 export const populationRecords: ReadonlyArray<PopulationRecord> = YEARS.flatMap((year) =>
   AGES.map((age) => {
     const birthYear = year - age;
-    const boom = Math.exp(-Math.pow((birthYear - 1958) / 14, 2)) * 4.4e6;
-    const echo = Math.exp(-Math.pow((birthYear - 1989) / 11, 2)) * 3.1e6;
+    const boom = Math.exp(-(((birthYear - 1958) / 14) ** 2)) * 4.4e6;
+    const echo = Math.exp(-(((birthYear - 1989) / 11) ** 2)) * 3.1e6;
     const base = 7.4e6 + (birthYear - 1900) * 2.2e4;
-    const survival = age < 55 ? 1 : Math.max(0.05, 1 - Math.pow((age - 55) / 42, 1.75));
+    const survival = age < 55 ? 1 : Math.max(0.05, 1 - ((age - 55) / 42) ** 1.75);
     const total = Math.max(2.5e5, (base + boom + echo) * survival);
     const ratioA = age > 65 ? 0.44 : 0.51;
     const groupA = Math.round(total * ratioA);

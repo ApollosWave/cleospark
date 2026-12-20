@@ -263,7 +263,12 @@ export function computeScatterLayout(
   for (const item of plotted) {
     const fam = item.point.family;
     if (!fam) continue;
-    (families[fam] ??= { d: '', color: item.color, points: [] }).points.push(item);
+    let entry = families[fam];
+    if (!entry) {
+      entry = { d: '', color: item.color, points: [] };
+      families[fam] = entry;
+    }
+    entry.points.push(item);
   }
   for (const fam of Object.values(families)) {
     fam.points.sort((a, b) => a.xPct - b.xPct);

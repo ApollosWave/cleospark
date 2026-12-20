@@ -63,7 +63,7 @@ export function createPortalTooltip(hostEl?: Element | null): PortalTooltip {
         const frag = document.createDocumentFragment();
         frag.append(mk('div', 'font-weight:600;margin-bottom:3px;white-space:nowrap', xTxt));
         const items: ReadonlyArray<TipRow> = ctx.mode === 'point' ? [ctx] : ctx.items;
-        items.forEach((it, i) => frag.append(row(it, i, spec)));
+        for (let i = 0; i < items.length; i++) frag.append(row(items[i], i, spec));
         if (ctx.mode === 'slice' && ctx.missing.length) {
           frag.append(mk('div', 'opacity:.65;font-size:11px;margin-top:2px', `Missing: ${ctx.missing.join(', ')}`));
         }

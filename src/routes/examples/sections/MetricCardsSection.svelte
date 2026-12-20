@@ -92,7 +92,13 @@
   <div class="controls">
     <div class="controls-group" role="group" aria-label="Grid style">
       <span class="controls-label">Grid</span>
-      {#each [['knockout', 'Knockout'], ['back', 'Back'], ['dashed', 'Dashed'], ['both', 'Both'], ['off', 'Off']] as [id, lbl] (id)}
+      {#each [
+        ['knockout', 'Knockout'],
+        ['back', 'Back'],
+        ['dashed', 'Dashed'],
+        ['both', 'Both'],
+        ['off', 'Off']
+      ] as [id, lbl] (id)}
         <button type="button" class={{ active: gridStyle === id }} onclick={() => (gridStyle = id as GridStyle)}>
           {lbl}
         </button>
@@ -119,11 +125,11 @@
     </div>
     <span class="controls-sep" aria-hidden="true"></span>
     <label class="toggle">
-      <input type="checkbox" bind:checked={showTracks} />
+      <input type="checkbox" bind:checked={showTracks}>
       Tracks
     </label>
     <label class="toggle">
-      <input type="checkbox" bind:checked={showAnns} />
+      <input type="checkbox" bind:checked={showAnns}>
       Deploy markers
     </label>
   </div>
@@ -318,15 +324,15 @@
     align-items: center;
     gap: 7px;
   }
-  :global(.mc-mh) {
-    margin-bottom: 0 !important;
+  :global(.cs-mh.mc-mh) {
+    margin-bottom: 0;
   }
   .mc-tag {
     display: inline-block;
     padding: 1px 5px;
     border-radius: 3px;
     font:
-      700 10px/1.4 ui-monospace,
+      700 10px / 1.4 ui-monospace,
       SFMono-Regular,
       Menlo,
       monospace;

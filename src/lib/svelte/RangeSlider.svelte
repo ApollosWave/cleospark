@@ -153,7 +153,8 @@
     if (span <= 0) return;
     if (e.key === 'Escape') {
       e.preventDefault();
-      return commit(null);
+      commit(null);
+      return;
     }
     const step = span * (e.shiftKey ? 0.15 : 0.05);
     const minSpan = span * minFrac;

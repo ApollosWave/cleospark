@@ -6,7 +6,10 @@ const numberCache = new Map<string, Intl.NumberFormat>();
 function getNumberFormatter(locale: string, key: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
   const cacheKey = `${locale}|${key}`;
   let fmt = numberCache.get(cacheKey);
-  if (!fmt) numberCache.set(cacheKey, (fmt = new Intl.NumberFormat(locale, options)));
+  if (!fmt) {
+    fmt = new Intl.NumberFormat(locale, options);
+    numberCache.set(cacheKey, fmt);
+  }
   return fmt;
 }
 

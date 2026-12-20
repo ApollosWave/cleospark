@@ -7,10 +7,10 @@ export const saasVintageRecords: ReadonlyArray<PopulationRecord> = SAAS_YEARS.fl
   SAAS_TENURES.map((age) => {
     const vintage = year - age;
     const growth = 0.55 + Math.max(0, vintage - 2012) * 0.085;
-    const wave = Math.exp(-Math.pow((vintage - 2023) / 2.2, 2)) * 0.35;
+    const wave = Math.exp(-(((vintage - 2023) / 2.2) ** 2)) * 0.35;
     const scale = growth + wave;
-    const selfServe = Math.round((135_000 * scale * Math.pow(0.87, age)) / 1000) * 1000;
-    const expansion = (1 + age * 0.24) * Math.pow(0.95, Math.max(0, age - 4));
+    const selfServe = Math.round((135_000 * scale * 0.87 ** age) / 1000) * 1000;
+    const expansion = (1 + age * 0.24) * 0.95 ** Math.max(0, age - 4);
     const enterprise = Math.round((78_000 * scale * expansion) / 1000) * 1000;
     return { year, age, groupA: selfServe, groupB: enterprise };
   })
@@ -23,7 +23,7 @@ export const ecommerceBuyerRecords: ReadonlyArray<PopulationRecord> = ECOM_YEARS
   ECOM_TENURES.map((age) => {
     const acqYear = year - age;
     const base = 11_500 + Math.max(0, acqYear - 2011) * 1_450;
-    const surge2021 = Math.exp(-Math.pow((acqYear - 2021) / 1.15, 2)) * 22_000;
+    const surge2021 = Math.exp(-(((acqYear - 2021) / 1.15) ** 2)) * 22_000;
     const retention = age === 0 ? 1 : 0.42 + 0.38 * Math.exp(-age * 0.36);
     const total = (base + surge2021) * retention;
     const mobileShare = Math.min(0.76, Math.max(0.32, 0.34 + (acqYear - 2011) * 0.026));

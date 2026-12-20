@@ -50,7 +50,7 @@ Pair the chart with a native `<details>` element so visitors can inspect exact n
 If you want pointer crosshair tooltips on live Datastar signals, call `mountSparkline` or `mountChart` inside a `data-effect` hook and return the cleanup function on teardown:
 
 ```html
-<link rel="stylesheet" href="/assets/cleospark/theme.css" />
+<link rel="stylesheet" href="/assets/cleospark/theme.css">
 <div id="kpi-spark"></div>
 <script type="module">
   import { mountSparkline } from '/assets/cleospark/sparkline/index.js';

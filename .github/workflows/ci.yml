@@ -23,35 +23,36 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: '22'
-          cache: npm
+          bun-version: "1.5.0"
+
+      - name: Setup dictator
+        uses: seuros/setup-dictator@6d4b641c6b2f8e4e313dc1841a077b2a4568fbcf # v1.0.0
+        with:
+          version: "0.28.3"
 
       - name: Install dependencies
-        run: npm ci
-
-      - name: Install dictator
-        run: cargo install dictator --version 0.28.3 --locked
+        run: bun install --frozen-lockfile
 
       - name: Structural lint
         run: dictator lint .
 
       - name: Type and Svelte check
-        run: npm run check
+        run: bun run check
 
-      - name: Format and ESLint
-        run: npm run lint
+      - name: Format and lint (Biome)
+        run: bun run lint
 
       - name: Run tests
-        run: npm run test
+        run: bun run test
 
       - name: Build package
-        run: npm run package
+        run: bun run package
 
       - name: Check package exports
-        run: npx --no-install publint
+        run: bunx --no-install publint
 
       - name: Enforce gzip size budgets
-        run: npm run size:strict
+        run: bun run size:strict

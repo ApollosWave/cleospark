@@ -50,8 +50,8 @@ export const spaghettiData: ColumnarData = {
       label: name,
       y: spX.map((yr, j) => {
         const t = j / 60;
-        let val = start + (end - start) * Math.pow(t, curvePow) + Math.sin(j * 0.25 + i) * 0.35;
-        if (dipYear > 0) val -= dipDepth * Math.exp(-Math.pow((yr - dipYear) / 4.2, 2));
+        let val = start + (end - start) * t ** curvePow + Math.sin(j * 0.25 + i) * 0.35;
+        if (dipYear > 0) val -= dipDepth * Math.exp(-(((yr - dipYear) / 4.2) ** 2));
         return Number(Math.max(18, val).toFixed(2));
       }),
       color: '#13acf0'

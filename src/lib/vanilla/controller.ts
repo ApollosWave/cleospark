@@ -81,8 +81,11 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
     quadKey = '';
     el.innerHTML = renderPlotHtml(active, m);
     plot = el.querySelector('.cs-plot');
-    if (plot) plot.append((cross = mkDiv('cs-crosshair')), (brush = mkDiv('cs-brush')));
-    else cross = brush = null;
+    if (plot) {
+      cross = mkDiv('cs-crosshair');
+      brush = mkDiv('cs-brush');
+      plot.append(cross, brush);
+    } else cross = brush = null;
   };
 
   const showAt = (idx: number, ctx: TooltipContext, emit: boolean, mx?: number, my?: number): void => {
@@ -104,11 +107,17 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
 
   const hoverDatum = (x: XDatum | null): void => {
     if (dead) return;
-    if (m.empty || x === null) return leave(false);
+    if (m.empty || x === null) {
+      leave(false);
+      return;
+    }
     const idx = m.xSc
       ? bisectNearestX(m.xn, toEpochMs(x), group ? group.tolerance : undefined)
       : m.xi.findIndex((i) => String(spec.data.x[i]) === String(x));
-    if (idx === null || idx < 0) return hide();
+    if (idx === null || idx < 0) {
+      hide();
+      return;
+    }
     showSlice(idx, false);
   };
 
@@ -126,7 +135,8 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
     if (s === group) return;
     if (unsub) unsub();
     unsub = null;
-    if (!(group = s)) return;
+    group = s;
+    if (!s) return;
     lastSyncedX = s.getState().x;
     unsub = s.subscribe((st: SyncState) => {
       if (dead || st.sourceId === id) {
@@ -193,7 +203,8 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
     const r = !m.empty && spec.zoomable !== false && !e.button ? plotRect() : null;
     if (!r) return;
     dragStart = e.clientX - r.left;
-    capture(false, (dragPid = e.pointerId));
+    dragPid = e.pointerId;
+    capture(false, dragPid);
   });
   on('pointerup', (e) => {
     if (dragStart === null) return;

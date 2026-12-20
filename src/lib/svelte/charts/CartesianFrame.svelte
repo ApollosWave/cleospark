@@ -17,8 +17,12 @@
 {#snippet divList(list: OverlayDiv[])}
   {#each list as el, i (i)}
     <div class={el.c} style={el.s} aria-hidden="true">
-      {#if el.bg}<span class="cs-zone-bg cs-p cs-f" style={el.bg}></span>{/if}
-      {#if el.t}<span class={el.tc} style={el.ts}>{el.t}</span>{/if}
+      {#if el.bg}
+        <span class="cs-zone-bg cs-p cs-f" style={el.bg}></span>
+      {/if}
+      {#if el.t}
+        <span class={el.tc} style={el.ts}>{el.t}</span>
+      {/if}
     </div>
   {/each}
 {/snippet}
@@ -59,7 +63,9 @@
         {@render divList(base.under ? [...frame.under, ...base.under] : frame.under)}
         {#each frame.axes as ax (ax.c)}
           <div class={ax.c} aria-hidden="true">
-            {#each ax.ticks as tk, ti (ti)}<span class={ax.tc} style={tk.s}>{tk.v}</span>{/each}
+            {#each ax.ticks as tk, ti (ti)}
+              <span class={ax.tc} style={tk.s}>{tk.v}</span>
+            {/each}
             <span class={ax.lc}>{ax.l}</span>
           </div>
         {/each}
@@ -68,10 +74,9 @@
             <defs>
               {#each base.defs ?? [] as g (g.id)}
                 <linearGradient id={g.id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
-                  {#each g.stops as st, si (si)}<stop
-                      offset="{st.offset}%"
-                      stop-color={safeCol(st.color, 'var(--cs-series-1)')}
-                    />{/each}
+                  {#each g.stops as st, si (si)}
+                    <stop offset="{st.offset}%" stop-color={safeCol(st.color, 'var(--cs-series-1)')} />
+                  {/each}
                 </linearGradient>
               {/each}
             </defs>
@@ -102,27 +107,33 @@
               />
             {/each}
           </svg>
-          {#if base.dots?.length}{@render dotsSvg('cs-pts', ctx, base.dots)}{/if}
+          {#if base.dots?.length}
+            {@render dotsSvg('cs-pts', ctx, base.dots)}
+          {/if}
         </div>
         {@render divList([...frame.over, ...buildHoverDivs(ctx, p, hover)])}
-        {#if hover.dots?.length}{@render dotsSvg('cs-highlight', ctx, hover.dots)}{/if}
+        {#if hover.dots?.length}
+          {@render dotsSvg('cs-highlight', ctx, hover.dots)}
+        {/if}
         {#if hover.stats?.length}
-          <div class="cs-stats cs-p cs-pe" aria-label="Summary statistics">
-            {#each hover.stats as tx, si (si)}<span>{tx}</span>{/each}
+          <div class="cs-stats cs-p cs-pe" role="group" aria-label="Summary statistics">
+            {#each hover.stats as tx, si (si)}
+              <span>{tx}</span>
+            {/each}
           </div>
         {/if}
         {#if p.zoomable}
           <div class="cs-brush-layer cs-p cs-f" {@attach createBrushAttach(ctx, ctx.plotEl, (d) => (drag = d))}>
-            {#if drag}<div class="cs-bs cs-p cs-y cs-pe" style={drag}></div>{/if}
+            {#if drag}
+              <div class="cs-bs cs-p cs-y cs-pe" style={drag}></div>
+            {/if}
           </div>
           {#if ctx.zoomRange !== null}
-            {#if p.zoomReset}{@render p.zoomReset(ctx.resetZoom)}{:else}<button
-                class="cs-zr cs-p"
-                type="button"
-                onclick={ctx.resetZoom}
-              >
-                Reset zoom
-              </button>{/if}
+            {#if p.zoomReset}
+              {@render p.zoomReset(ctx.resetZoom)}
+            {:else}
+              <button class="cs-zr cs-p" type="button" onclick={ctx.resetZoom}>Reset zoom</button>
+            {/if}
           {/if}
         {/if}
         <Tooltip open={p.showTooltip === false ? false : undefined} pad={12}>
@@ -134,7 +145,9 @@
                 <div class={r.c}>
                   {#if r.v !== undefined}
                     <span class="cs-tn">
-                      {#if r.sw}<span class={r.sw} style={r.st}></span>{/if}{r.l}
+                      {#if r.sw}
+                        <span class={r.sw} style={r.st}></span>
+                      {/if}{r.l}
                     </span>
                     <span class={r.sw ? 'cs-tv' : undefined}>{r.v}</span>
                   {:else}
@@ -151,12 +164,20 @@
         <div class="cs-below">
           {#if p.showReadout}
             <div class="cs-ro" aria-live="polite">
-              {#each buildReadout(ctx, p) as tx, ri (ri)}<span>{tx}</span>{:else}<span class="cs-ro-m">
-                  Hover chart to inspect
-                </span>{/each}
+              {#each buildReadout(ctx, p) as tx, ri (ri)}
+                <span>{tx}</span>
+              {:else}
+                <span class="cs-ro-m"> Hover chart to inspect </span>
+              {/each}
             </div>
           {/if}
-          {#if p.showLegend ?? !p.spaghetti}{#if p.legend}{@render p.legend(ctx)}{:else}<Legend />{/if}{/if}
+          {#if p.showLegend ?? !p.spaghetti}
+            {#if p.legend}
+              {@render p.legend(ctx)}
+            {:else}
+              <Legend />
+            {/if}
+          {/if}
         </div>
       {/snippet}
     </Chart>

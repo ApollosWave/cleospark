@@ -34,7 +34,9 @@
 
 {#snippet tableMarkup(cls: string)}
   <table class={cls}>
-    <caption>{caption}</caption>
+    <caption>
+      {caption}
+    </caption>
     <thead>
       <tr>
         <th scope="col">X</th>
