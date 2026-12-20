@@ -4,13 +4,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import CardPreview from '../../src/routes/CardPreview.svelte';
 import ExamplePage from '../../src/routes/examples/[slug]/+page.svelte';
-import {
-  EXAMPLE_GROUPS,
-  EXAMPLE_MAP,
-  EXAMPLES,
-  type ExampleEntry,
-  type ExampleSlug
-} from '../../src/routes/examples/catalog.js';
+import { load as loadExample } from '../../src/routes/examples/[slug]/+page.js';
+import { EXAMPLE_GROUPS, EXAMPLES, type ExampleEntry, type ExampleSlug } from '../../src/routes/examples/catalog.js';
 import { gotoCalls } from '../stubs/app-navigation.js';
 
 const cleanups: Array<() => void> = [];
@@ -71,12 +66,11 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-function mountPattern(slug: ExampleSlug): HTMLDivElement {
-  const example = EXAMPLE_MAP[slug];
-  if (!example) throw new Error(`Unknown example slug: ${slug}`);
+async function mountPattern(slug: ExampleSlug): Promise<HTMLDivElement> {
+  const data = await loadExample({ params: { slug } });
   const host = document.createElement('div');
   document.body.appendChild(host);
-  const handle = mount(ExamplePage, { target: host, props: { data: { example } } });
+  const handle = mount(ExamplePage, { target: host, props: { data } });
   flushSync();
   cleanups.push(() => unmount(handle));
   return host;
@@ -337,8 +331,8 @@ describe('All 16 consolidated showcase pages end-to-end invariants', () => {
   // Failure mode: any showcase page renders NaN/Infinity, canvas, dark wrapper, missing nav arrows, or regresses demos.
   it.each(EXAMPLES.map((entry, idx) => [bySlug(entry), entry, idx] as const))(
     '%s renders cleanly in light mode with fixed edge navigation',
-    (_, entry, idx) => {
-      const host = mountPattern(entry.slug);
+    async (_, entry, idx) => {
+      const host = await mountPattern(entry.slug);
       const stage = host.querySelector('.stage')!;
       expect(stage).not.toBeNull();
       expect(stage.querySelectorAll('canvas')).toHaveLength(0);
@@ -358,9 +352,9 @@ describe('All 16 consolidated showcase pages end-to-end invariants', () => {
   );
 
   // Failure mode: keyboard shortcuts fail to navigate, steal arrows from focused charts, or fire inside inputs.
-  it('navigates between examples on arrows, [/], Option+Arrow, or Ctrl+Arrow without breaking charts or inputs', () => {
+  it('navigates between examples on arrows, [/], Option+Arrow, or Ctrl+Arrow cleanly', async () => {
     gotoCalls.length = 0;
-    const host = mountPattern('spaghetti-highlight');
+    const host = await mountPattern('spaghetti-highlight');
     const fire = (t: EventTarget, init: KeyboardEventInit) =>
       t.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...init }));
     for (const k of [{ key: 'ArrowRight' }, { key: 'ArrowLeft', altKey: true }, { key: '[' }]) fire(window, k);

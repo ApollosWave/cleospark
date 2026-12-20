@@ -1,18 +1,13 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
+  import type { Component } from 'svelte';
 
   import { EXAMPLES } from '../catalog.js';
-  import type { ExampleEntry } from '../catalog.js';
+  import type { ExampleEntry, ExampleSlug } from '../catalog.js';
   import '../demo.css';
-  import AreaTooltipsSection from '../sections/AreaTooltipsSection.svelte';
-  import BarsGaugesSection from '../sections/BarsGaugesSection.svelte';
-  import CombosSection from '../sections/CombosSection.svelte';
-  import CommerceFlowsSection from '../sections/CommerceFlowsSection.svelte';
-  import EditorialSection from '../sections/EditorialSection.svelte';
-  import TraceGeoSection from '../sections/TraceGeoSection.svelte';
 
-  let { data }: { data: { example: ExampleEntry } } = $props();
+  let { data }: { data: { example: ExampleEntry; Section: Component<{ slug?: ExampleSlug }> } } = $props();
   const example = $derived(data.example);
   const idx = $derived(EXAMPLES.findIndex((item) => item.slug === example.slug));
   const prevEx = $derived(idx > 0 ? EXAMPLES[idx - 1] : null);
@@ -90,29 +85,7 @@
 
 <section class="stage">
   {#key example.slug}
-    {#if example.slug === 'seasonal-editorial' ||
-      example.slug === 'cohort-pyramid' ||
-      example.slug === 'spaghetti-highlight' ||
-      example.slug === 'zoomable-treemap'}
-      <EditorialSection slug={example.slug} />
-    {:else if example.slug === 'dual-y-combo'}
-      <CombosSection />
-    {:else if example.slug === 'stacked-spline-area' ||
-      example.slug === 'tooltips-live' ||
-      example.slug === 'sparklines-sync'}
-      <AreaTooltipsSection slug={example.slug} />
-    {:else if example.slug === 'bar-charts' ||
-      example.slug === 'gauges-status' ||
-      example.slug === 'distribution-strips' ||
-      example.slug === 'pie-donut-linked'}
-      <BarsGaugesSection slug={example.slug} />
-    {:else if example.slug === 'cohort-retention' ||
-      example.slug === 'vertical-funnel' ||
-      example.slug === 'flows-lineage'}
-      <CommerceFlowsSection slug={example.slug} />
-    {:else if example.slug === 'trace-geo'}
-      <TraceGeoSection />
-    {/if}
+    <data.Section slug={example.slug} />
   {/key}
 </section>
 
