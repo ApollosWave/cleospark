@@ -1,6 +1,14 @@
-# cleospark
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="static/logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="static/logo-light.svg">
+    <img alt="cleospark" src="static/logo-light.svg" width="320">
+  </picture>
+</p>
 
 Zero-dependency charting library for vanilla JS and Svelte 5, with zero-JS SSR strings.
+
+Live demo and API docs: [cleospark.pages.dev](https://cleospark.pages.dev/)
 
 ## What It Gives You
 

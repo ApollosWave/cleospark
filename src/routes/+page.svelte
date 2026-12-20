@@ -59,7 +59,7 @@
         {copied === 'install' ? 'Copied' : 'Copy'}
       </button>
     </div>
-    <pre><code>{installSnippet}</code></pre>
+    <pre class="install-code"><code>{installSnippet}</code></pre>
   </div>
 
   <div class="code-card">
@@ -168,6 +168,11 @@
     overflow-x: auto;
     font-size: 13px;
     line-height: 1.45;
+  }
+
+  .install-code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .ssr-note {

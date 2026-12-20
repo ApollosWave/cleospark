@@ -71,12 +71,15 @@ describe('Docs page (/docs)', () => {
     expect(tocLinks.map((a) => a.getAttribute('href'))).toEqual(D.TOC_ITEMS.map(([id]) => `#${id}`));
     for (const [id] of D.TOC_ITEMS) expect(host.querySelector(`section#${id}`)).not.toBeNull();
 
-    const navLinks = [...mountComp(Layout, { children: () => {} }).querySelectorAll<HTMLAnchorElement>('.pg-nav a')];
+    const layoutHost = mountComp(Layout, { children: () => {} });
+    const navLinks = [...layoutHost.querySelectorAll<HTMLAnchorElement>('.pg-nav a')];
     expect(navLinks.map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
       ['Examples', '/'],
       ['Docs', '/docs'],
-      ['Playground', '/examples/seasonal-editorial']
+      ['Playground', '/examples/seasonal-editorial'],
+      ['GitHub', 'https://github.com/ApollosWave/cleospark']
     ]);
+    expect(layoutHost.querySelector<HTMLImageElement>('.pg-brand-logo')?.getAttribute('src')).toBe('/logo-light.svg');
   });
 
   // Failure mode: quick-start tabs fail to swap snippets or copy buttons fail to write clipboard and reset after 1.8s.
