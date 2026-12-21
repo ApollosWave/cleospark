@@ -4,6 +4,10 @@
   import { asset, resolve } from '$app/paths';
 
   import '$lib/theme.css';
+  import pkg from '../../package.json';
+
+  const VERSION = `v${pkg.version}`;
+  const RELEASE_URL = `https://github.com/ApollosWave/cleospark/releases/tag/${VERSION}`;
 
   let { children }: { children: Snippet } = $props();
   let theme = $state<'light' | 'dark'>('light');
@@ -55,35 +59,46 @@
           height="40"
         >
       </a>
-      <nav class="pg-nav" aria-label="Primary">
-        <a href={resolve('/')}>Examples</a>
-        <a href={resolve('/docs')}>Docs</a>
-        <a href={resolve('/examples/[slug]', { slug: 'seasonal-editorial' })}>Playground</a>
+      <div class="pg-header-right">
+        <nav class="pg-nav" aria-label="Primary">
+          <a href={resolve('/')}>Examples</a>
+          <a href={resolve('/docs')}>Docs</a>
+          <a href={resolve('/examples/[slug]', { slug: 'seasonal-editorial' })}>Playground</a>
+          <a
+            class="pg-gh"
+            href="https://github.com/ApollosWave/cleospark"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="cleospark on GitHub"
+          >
+            <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
+                  0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13
+                  -.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66
+                  .07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15
+                  -.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27
+                  .68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12
+                  .51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48
+                  0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+              />
+            </svg>
+            <span>GitHub</span>
+          </a>
+        </nav>
         <a
-          class="pg-gh"
-          href="https://github.com/ApollosWave/cleospark"
+          class="pg-ver"
+          href={RELEASE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="cleospark on GitHub"
+          aria-label={`Release notes for ${VERSION}`}
         >
-          <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path
-              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
-                0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13
-                -.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66
-                .07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15
-                -.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27
-                .68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12
-                .51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48
-                0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-            />
-          </svg>
-          <span>GitHub</span>
+          {VERSION}
         </a>
         <button type="button" class="pg-theme-btn" onclick={toggleTheme} aria-pressed={theme === 'dark'}>
           {theme === 'light' ? 'Dark theme' : 'Light theme'}
         </button>
-      </nav>
+      </div>
     </div>
   </header>
 
@@ -147,6 +162,7 @@
     width: auto;
   }
 
+  .pg-header-right,
   .pg-nav {
     display: flex;
     flex-wrap: wrap;
@@ -155,10 +171,15 @@
     font-size: 14px;
   }
 
-  .pg-nav a {
+  .pg-nav a,
+  .pg-ver {
     color: var(--cs-text-muted);
     text-decoration: none;
     border-radius: 3px;
+  }
+
+  .pg-ver {
+    font-size: 13px;
   }
 
   .pg-nav .pg-gh {
@@ -167,11 +188,13 @@
     gap: 5px;
   }
 
-  .pg-nav a:hover {
+  .pg-nav a:hover,
+  .pg-ver:hover {
     color: var(--cs-series-1);
   }
 
-  .pg-nav a:focus-visible {
+  .pg-nav a:focus-visible,
+  .pg-ver:focus-visible {
     color: var(--cs-series-1);
     outline: 2px solid var(--cs-selection);
     outline-offset: 2px;
@@ -222,6 +245,7 @@
       padding: 12px 14px;
     }
 
+    .pg-header-right,
     .pg-nav {
       gap: 10px;
       font-size: 13px;
