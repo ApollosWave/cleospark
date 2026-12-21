@@ -8,14 +8,12 @@ import { buildPointContext, buildSliceContext } from '../core/tooltip-context.js
 import type { ChartHandle, ChartSpec, SyncGroup, SyncState, TooltipContext, XDatum, ZoomRange } from '../core/types.js';
 import { advanceFollowLive, clampZoomRange, normalizeZoomDrag } from '../core/zoom.js';
 import { renderPlotHtml } from '../ssr/html.js';
-import { createPortalTooltip } from './tooltip.js';
+import { createPortalTooltip, mkDiv } from './tooltip.js';
 
 let uid = 0;
 
 const maxNumX = (x: ReadonlyArray<XDatum>): number | null => minMaxFinite(x.map(toEpochMs))?.[1] ?? null;
-
-const mkDiv = (className: string): HTMLDivElement =>
-  Object.assign(document.createElement('div'), { className, hidden: true });
+const xKey = (v: XDatum | null) => (v instanceof Date ? +v : v);
 
 export function createChartController(el: HTMLElement, initialSpec: ChartSpec): ChartHandle {
   const id = initialSpec.id ?? `cs-${++uid}`;
@@ -56,9 +54,9 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
     if (emit && group?.syncTooltips) group.setCursor(null, id);
   };
 
-  const capture = (rel: boolean, pid: number): void => {
+  const capture = (rel: boolean): void => {
     try {
-      plot?.[rel ? 'releasePointerCapture' : 'setPointerCapture']?.(pid);
+      if (dragPid !== null) plot?.[rel ? 'releasePointerCapture' : 'setPointerCapture']?.(dragPid);
     } catch {
       /* Synthetic pointer events may not hold capture. */
     }
@@ -66,7 +64,7 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
 
   const clearBrush = (): void => {
     if (brush) brush.hidden = true;
-    if (dragPid !== null) capture(true, dragPid);
+    capture(true);
     dragStart = dragPid = null;
   };
 
@@ -104,18 +102,14 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
 
   const hoverDatum = (x: XDatum | null): void => {
     if (dead) return;
-    if (m.empty || x === null) {
-      leave(false);
-      return;
+    if (m.empty || x === null) leave(false);
+    else {
+      const idx = m.xSc
+        ? bisectNearestX(m.xn, toEpochMs(x), group?.tolerance)
+        : m.xi.findIndex((i) => String(spec.data.x[i]) === String(x));
+      if (idx == null || idx < 0) hide();
+      else showSlice(idx, false);
     }
-    const idx = m.xSc
-      ? bisectNearestX(m.xn, toEpochMs(x), group?.tolerance)
-      : m.xi.findIndex((i) => String(spec.data.x[i]) === String(x));
-    if (idx === null || idx < 0) {
-      hide();
-      return;
-    }
-    showSlice(idx, false);
   };
 
   const applyZoom = (next: ZoomRange | null, emit: boolean): void => {
@@ -142,10 +136,7 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
       const zr = st.zoomRange;
       if (s.syncZoom && zr?.join() !== zoom?.join()) applyZoom(zr, false);
       const sx = st.x;
-      if (
-        s.syncTooltips &&
-        (sx instanceof Date && lastSyncedX instanceof Date ? +sx !== +lastSyncedX : sx !== lastSyncedX)
-      ) {
+      if (s.syncTooltips && xKey(sx) !== xKey(lastSyncedX)) {
         lastSyncedX = sx;
         hoverDatum(sx);
       }
@@ -198,7 +189,7 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
     if (!r) return;
     dragStart = e.clientX - r.left;
     dragPid = e.pointerId;
-    capture(false, dragPid);
+    capture(false);
   });
   on('pointerup', (e) => {
     if (dragStart === null) return;
@@ -207,8 +198,8 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
     clearBrush();
     const drag = r && m.xb && normalizeZoomDrag(start, e.clientX - r.left, 4);
     if (!drag) return;
-    const u = (x: number) => clamp(x / r.width, 0, 1);
-    const [u0, u1] = [u(drag[0]), u(drag[1])];
+    const u0 = clamp(drag[0] / r.width, 0, 1);
+    const u1 = clamp(drag[1] / r.width, 0, 1);
     if (m.xSc) applyZoom([m.xSc.invert(u0 * 100), m.xSc.invert(u1 * 100)], true);
     else if (m.xi.length > 1) {
       const n = m.xi.length - 1;
@@ -290,7 +281,6 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
       ac.abort();
       ro?.disconnect();
       unsub?.();
-      unsub = null;
       tip.destroy();
     }
   };

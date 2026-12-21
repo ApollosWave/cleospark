@@ -8,7 +8,7 @@ const validIdx = (i: number, n: number): boolean => Number.isInteger(i) && i >= 
 function makeItem(series: SeriesSpec, idx: number, pointIndex: number): SliceItem | null {
   const y = series.y[pointIndex];
   if (!isFin(y)) return null;
-  const raw = series.comparison ? series.comparison[pointIndex] : undefined;
+  const raw = series.comparison?.[pointIndex];
   const comparison = isFin(raw) ? raw : null;
   return {
     series,

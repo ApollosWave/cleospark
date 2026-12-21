@@ -87,8 +87,7 @@ export function renderPlotHtml(spec: PlotLayoutSpec, m: PlotLayout): string {
     const xTf = ang
       ? `transform-origin:${ang < 0 ? 100 : 0}% 0;${TR}${ang < 0 ? -100 : 0}%,6px) rotate(${fmtCoord(ang)}deg)`
       : `${TR}-50%,6px)`;
-    for (let ti = 0; ti < m.xt.length; ti++) {
-      const [pos, val] = m.xt[ti];
+    m.xt.forEach(([pos, val], ti) => {
       const xPct = fmtCoord(pos);
       if (gv) grid += gridLine('cs-grid-v', `top:0;bottom:0;left:${xPct}%`, 'left');
       const fb =
@@ -99,7 +98,7 @@ export function renderPlotHtml(spec: PlotLayoutSpec, m: PlotLayout): string {
             : String(val);
       const pref = xAxis?.tickPrefix?.(val, ti);
       ov += lbl('cs-tick-x', `left:${xPct}%;top:100%;${xTf}`, `${pref ? `${pref} ` : ''}${formatX(spec, val, fb)}`);
-    }
+    });
     for (const [x, y, , , c, , l] of m.zs) {
       if (l) ov += lbl('cs-zone-label', `left:${fmtCoord(x + 1)}%;top:${fmtCoord(y + 1)}%`, l, c, 10);
     }
@@ -109,7 +108,7 @@ export function renderPlotHtml(spec: PlotLayoutSpec, m: PlotLayout): string {
           'cs-annotation-label',
           `left:${fmtCoord(v.xPct)}%;top:${v.lane * 15}px;${TR}3px)`,
           v.label,
-          v.color!,
+          v.color,
           10
         );
       }
@@ -120,22 +119,21 @@ export function renderPlotHtml(spec: PlotLayoutSpec, m: PlotLayout): string {
 
   const p = spec.padding;
   const d = isSpark ? 2 : 0;
-  const leftOnlyRight = !yAxes && yAxis?.position === 'right';
-  const pad = [
+  const pad = `${[
     p?.top ?? (d || 14),
     p?.right ?? (d || (hasRight ? 48 : 12)),
     p?.bottom ?? (d || 24),
-    p?.left ?? (d || (leftOnlyRight ? 12 : 48))
+    p?.left ?? (d || (!yAxes && yAxis?.position === 'right' ? 12 : 48))
   ]
-    .map((n) => `${fmtCoord(n)}px`)
-    .join(' ');
+    .map((n) => fmtCoord(n))
+    .join('px ')}px`;
 
   const svg =
     '<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="cs-svg"' +
-    ` style="${FULL};display:block;overflow:hidden" aria-hidden="true">` +
+    ` style="${ABS}inset:0;${FULL};overflow:hidden" aria-hidden="true">` +
     `${renderSvgInner(spec, m)}</svg>`;
   return (
-    `${head}<div class="cs-frame" style="flex:1;${REL}padding:${pad};box-sizing:border-box">` +
+    `${head}<div class="cs-frame" style="flex:1;min-height:0;${REL}padding:${pad};box-sizing:border-box">` +
     `<div class="cs-plot" style="${REL}${FULL}">${grid}${svg}${ov}</div></div></div>`
   );
 }

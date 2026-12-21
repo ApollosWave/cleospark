@@ -9,6 +9,7 @@ import { classifyThreshold, thresholdGradientStops } from '../core/thresholds.js
 import type { StaticChartSpec } from '../core/types.js';
 
 const DASH = ' stroke-dasharray="4 3"';
+const CAP = ' stroke-linecap="round"';
 const fAttr = (fill: string, op = 1): string =>
   `fill="${escapeHtml(fill)}"${op < 1 ? ` fill-opacity="${fmtCoord(op)}"` : ''}`;
 const stAttr = (c: string, w: number, ex = ''): string =>
@@ -44,13 +45,9 @@ export function renderSvgInner(spec: StaticChartSpec, m: PlotLayout): string {
   const allTh = spec.thresholds ?? [];
   for (const th of allTh) {
     if (th.style === 'none') continue;
-    const c = safeColor(th.color, STATUS_COLORS.warn);
-    fg +=
-      th.axis === 'x'
-        ? xSc
-          ? axLine(xSc(th.value), true, c, th.style)
-          : ''
-        : axLine(yAt(th.yAxisId)(th.value), false, c, th.style);
+    const isX = th.axis === 'x';
+    const sc = isX ? xSc : yAt(th.yAxisId);
+    if (sc) fg += axLine(sc(th.value), isX, safeColor(th.color, STATUS_COLORS.warn), th.style);
   }
   for (const a of spec.annotations ?? []) {
     const c = safeColor(a.color, STATUS_COLORS.unknown);
@@ -96,7 +93,7 @@ export function renderSvgInner(spec: StaticChartSpec, m: PlotLayout): string {
           prefix = `cs-${(h >>> 0).toString(36)}`;
         }
       }
-      const gid = escapeHtml(`${prefix}-tg-${i}`);
+      const gid = `${prefix}-tg-${i}`;
       const stops = thresholdGradientStops(yt, yAt(s.yAxisId), sd.c)
         .map((p) => `<stop offset="${fmtCoord(p.offset)}%" stop-color="${escapeHtml(safeColor(p.color, sd.c))}"/>`)
         .join('');
@@ -107,7 +104,14 @@ export function renderSvgInner(spec: StaticChartSpec, m: PlotLayout): string {
     }
     if (sd.cy) data += pLine(buildLinePath(xc, sd.cy, o), sd.c, 1.5, `${DASH} stroke-opacity="0.55"`);
     const op = s.fillOpacity ?? 0.22;
-    const drawLn = (ys = sd.ys) => pLine(buildLinePath(xc, ys, o), st, s.strokeWidth ?? 2, s.dashed ? DASH : '');
+    const sw = s.strokeWidth ?? 2;
+    const dot = (ys: Array<number | null>, w: number) => pLine(buildScatterPath(xc, ys), st, w, CAP);
+    const drawLn = (ys: Array<number | null>) => {
+      const d = buildLinePath(xc, ys, o);
+      const ln = /[LC]/.test(d) ? pLine(d, st, sw, s.dashed ? DASH : '') : '';
+      const pm = s.showPoints ?? spec.showPoints;
+      return ln + (!ln || pm === 'always' || (pm === 'auto' && xc.length <= 40) ? dot(ys, sw + 3.5) : '');
+    };
     const eff = sd.eff;
     if (eff === 'bar') {
       const slot = m.bi.indexOf(i);
@@ -131,18 +135,17 @@ export function renderSvgInner(spec: StaticChartSpec, m: PlotLayout): string {
         pY = yv;
       });
     } else if (eff === 'scatter') {
-      data += pLine(buildScatterPath(xc, sd.ys), st, s.strokeWidth ?? 6, ' stroke-linecap="round"');
+      data += dot(sd.ys, s.strokeWidth ?? 6);
     } else if (eff === 'diverging-area') {
       const div = buildDivergingAreaPaths(xc, sd.ys, sd.z, o);
       data +=
         pFill(div.positive, safeColor(s.color, STATUS_COLORS.good), op) +
         pFill(div.negative, STATUS_COLORS.poor, op) +
-        drawLn();
+        drawLn(sd.ys);
     } else {
-      const ys = eff === 'stacked-area' ? (sd.y1 ?? sd.ys) : sd.ys;
-      if (eff !== 'line') {
-        data += pFill(buildAreaPath(xc, ys, eff === 'stacked-area' ? (sd.y0 ?? sd.z) : sd.z, o), sd.c, op);
-      }
+      const sk = eff === 'stacked-area';
+      const ys = sk ? (sd.y1 ?? sd.ys) : sd.ys;
+      if (eff !== 'line') data += pFill(buildAreaPath(xc, ys, sk ? (sd.y0 ?? sd.z) : sd.z, o), sd.c, op);
       data += drawLn(ys);
     }
   });

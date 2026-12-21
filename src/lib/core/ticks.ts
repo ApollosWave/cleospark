@@ -20,7 +20,8 @@ const FMT_OPTS: ReadonlyArray<Intl.DateTimeFormatOptions> = [
   HM,
   { month: 'short', day: YR },
   { month: 'short', year: YR },
-  { year: YR }
+  { year: YR },
+  { month: 'short', day: YR, ...HM }
 ];
 
 const normRange = (a: number, b: number): [number, number] | null => (isFin(a - b) ? (a < b ? [a, b] : [b, a]) : null);
@@ -172,7 +173,18 @@ export function timeTicks(minMs: number, maxMs: number, count = 5, axisWidthPx?:
 
 export function formatUtcTick(ms: number, spanMs: number, locale = 'en-US', timeZone = 'UTC'): string {
   const s = Math.abs(spanMs);
-  const b = s < 6e4 ? 0 : s < DAY ? 1 : s < 60 * DAY ? 2 : s < 2 * YEAR ? 3 : 4;
+  const b =
+    s < 6e4
+      ? 0
+      : s < DAY
+        ? 1
+        : s < 4 * DAY && formatUtcTick(ms, 6e4, 'en-US', timeZone) !== '00:00'
+          ? 5
+          : s < 60 * DAY
+            ? 2
+            : s < 2 * YEAR
+              ? 3
+              : 4;
   return getFmt(`${locale}|${timeZone}|${b}`, locale, { ...FMT_OPTS[b], timeZone }).format(ms);
 }
 

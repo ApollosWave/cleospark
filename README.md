@@ -34,11 +34,11 @@ Live demo and API docs: [cleospark.pages.dev](https://cleospark.pages.dev/) (LLM
 Install the prebuilt tarball directly from GitHub Releases (works with `bun`, `npm`, `pnpm`, and `yarn` with no build step):
 
 ```bash
-bun add https://github.com/ApollosWave/cleospark/releases/download/v0.1.3/cleospark-0.1.3.tgz
+bun add https://github.com/ApollosWave/cleospark/releases/download/v0.1.4/cleospark-0.1.4.tgz
 ```
 
 ```bash
-npm install https://github.com/ApollosWave/cleospark/releases/download/v0.1.3/cleospark-0.1.3.tgz
+npm install https://github.com/ApollosWave/cleospark/releases/download/v0.1.4/cleospark-0.1.4.tgz
 ```
 
 Import the stylesheet once at your app root:
@@ -152,7 +152,7 @@ Exact subpaths come from `package.json`. CI caps below are enforced by `bun run 
 | :------------------------------------ | :--------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
 | `cleospark/core/*`                    | Pure TS math modules (scales, paths, quadtree, formatting)             | Not gated standalone (measured inside consumer bundles)                                    |
 | `cleospark/ssr`                       | `renderToHTML` and `renderToSVG` (server only)                         | CI-enforced: `0 B` browser JS, clean bundle, zero `window`/`document` refs                 |
-| `cleospark/vanilla`                   | `mountChart` imperative controller (all 8 chart kinds)                 | CI-enforced: `<= 14 KB` (`14,336 B`) with `theme.css`                                      |
+| `cleospark/vanilla`                   | `mountChart`, `mountRangeSlider`, `mountScatter`, `createSyncGroup`    | CI-enforced: `<= 14 KB` (`mountChart`), `<= 7 KB` (`mountRangeSlider`) with `theme.css`    |
 | `cleospark/sparkline`                 | Standalone sparkline helper and renderer                               | CI-enforced: `<= 2.5 KB` (`2,560 B`)                                                       |
 | `cleospark/distribution-bar`          | HTML/CSS distribution bar and status strip renderers                   | CI-enforced: `<= 0.9 KB` (`922 B`)                                                         |
 | `cleospark/cohort`                    | HTML/CSS cohort retention grid renderer                                | CI-enforced: `<= 1.0 KB` (`1,024 B`)                                                       |

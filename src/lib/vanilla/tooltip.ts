@@ -23,7 +23,7 @@ interface TipRow {
 const NW = 'white-space:nowrap';
 const mk = (tag: string, css: string, text?: string): HTMLElement => {
   const n = document.createElement(tag);
-  if (css) n.style.cssText = css;
+  n.style.cssText = css;
   if (text !== undefined) n.textContent = text;
   return n;
 };
@@ -45,10 +45,13 @@ const row = (it: TipRow, idx: number, spec: ChartSpec): HTMLElement => {
   return r;
 };
 
+export const mkDiv = (className: string): HTMLDivElement =>
+  Object.assign(document.createElement('div'), { className, hidden: true });
+
 export function createPortalTooltip(hostEl?: Element | null): PortalTooltip {
-  const el = Object.assign(mk('div', ''), { className: 'cs-tip', hidden: true });
+  const el = mkDiv('cs-tip');
   el.setAttribute('role', 'tooltip');
-  document.body.appendChild(el);
+  document.body.append(el);
   let dead = false;
 
   return {
@@ -61,22 +64,22 @@ export function createPortalTooltip(hostEl?: Element | null): PortalTooltip {
         else el.replaceChildren(out);
       } else {
         const xTxt = formatX(spec, ctx.x, ctx.x instanceof Date ? ctx.x.toISOString() : String(ctx.x));
-        const frag = document.createDocumentFragment();
-        frag.append(mk('div', `font-weight:600;margin-bottom:3px;${NW}`, xTxt));
         const items: ReadonlyArray<TipRow> = ctx.mode === 'point' ? [ctx] : ctx.items;
-        for (let i = 0; i < items.length; i++) frag.append(row(items[i], i, spec));
+        const kids = [
+          mk('div', `font-weight:600;margin-bottom:3px;${NW}`, xTxt),
+          ...items.map((it, i) => row(it, i, spec))
+        ];
         if (ctx.mode === 'slice' && ctx.missing.length) {
-          frag.append(mk('div', 'opacity:.65;font-size:11px;margin-top:2px', `Missing: ${ctx.missing.join(', ')}`));
+          kids.push(mk('div', 'opacity:.65;font-size:11px;margin-top:2px', `Missing: ${ctx.missing.join(', ')}`));
         }
-        el.replaceChildren(frag);
+        el.replaceChildren(...kids);
       }
       el.hidden = false;
       const r = el.getBoundingClientRect();
       const pos = computeTooltipPosition(
         { left: x, top: y, width: 0, height: 0 },
         { width: r.width || 140, height: r.height || 48 },
-        { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight },
-        8
+        { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }
       );
       el.style.left = `${pos.left}px`;
       el.style.top = `${pos.top}px`;

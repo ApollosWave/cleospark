@@ -14,11 +14,11 @@
       "cssBytes": 0,
       "themeBytes": 0,
       "assetBytes": 0,
-      "serverBytes": 9746,
+      "serverBytes": 9820,
       "totalBytes": 0,
       "limitBytes": 0,
       "over": false,
-      "note": "Server-only HTML/SVG (0 DOM refs); 9,746 B server"
+      "note": "Server-only HTML/SVG (0 DOM refs); 9,820 B server"
     },
     {
       "name": "theme-css",
@@ -167,14 +167,26 @@
     {
       "name": "vanilla-single",
       "subpath": "cleospark/vanilla",
-      "jsBytes": 13474,
+      "jsBytes": 13493,
       "cssBytes": 0,
       "themeBytes": 815,
       "assetBytes": 0,
-      "totalBytes": 14289,
+      "totalBytes": 14308,
       "limitBytes": 14336,
       "over": false,
       "note": "mountChart + theme.css (8 chart kinds)"
+    },
+    {
+      "name": "vanilla-range-slider",
+      "subpath": "cleospark/vanilla",
+      "jsBytes": 5593,
+      "cssBytes": 0,
+      "themeBytes": 815,
+      "assetBytes": 0,
+      "totalBytes": 6408,
+      "limitBytes": 7168,
+      "over": false,
+      "note": "mountRangeSlider + createSyncGroup + theme.css"
     },
     {
       "name": "svelte-metric-header",
@@ -263,11 +275,11 @@
     {
       "name": "svelte-area",
       "subpath": "cleospark/svelte/area",
-      "jsBytes": 15502,
+      "jsBytes": 15524,
       "cssBytes": 1473,
       "themeBytes": 815,
       "assetBytes": 0,
-      "totalBytes": 17790,
+      "totalBytes": 17812,
       "limitBytes": 18432,
       "over": false,
       "note": "StackedAreaChart + CSS + theme.css"
@@ -275,11 +287,11 @@
     {
       "name": "svelte-bar",
       "subpath": "cleospark/svelte/bar",
-      "jsBytes": 19268,
+      "jsBytes": 19277,
       "cssBytes": 2142,
       "themeBytes": 815,
       "assetBytes": 0,
-      "totalBytes": 22225,
+      "totalBytes": 22234,
       "limitBytes": 22528,
       "over": false,
       "note": "BarChart (9 modes) + CSS + theme.css"
@@ -287,11 +299,11 @@
     {
       "name": "svelte-primitives-minimal",
       "subpath": "cleospark/svelte/primitives",
-      "jsBytes": 10641,
+      "jsBytes": 10659,
       "cssBytes": 751,
       "themeBytes": 815,
       "assetBytes": 0,
-      "totalBytes": 12207,
+      "totalBytes": 12225,
       "limitBytes": 12288,
       "over": false,
       "note": "Chart + AxisX/Y + Grid + ScaledSvg + Line + Crosshair + Tooltip + CSS + theme.css"
@@ -299,11 +311,11 @@
     {
       "name": "svelte-combo-bundle",
       "subpath": "cleospark/svelte/combo",
-      "jsBytes": 15707,
+      "jsBytes": 15725,
       "cssBytes": 1473,
       "themeBytes": 815,
       "assetBytes": 0,
-      "totalBytes": 17995,
+      "totalBytes": 18013,
       "limitBytes": 18432,
       "over": false,
       "note": "ComboChart + Tooltip + Legend + CSS + theme.css"
@@ -311,11 +323,11 @@
     {
       "name": "svelte-line-combo",
       "subpath": "cleospark/svelte/line",
-      "jsBytes": 17067,
+      "jsBytes": 17080,
       "cssBytes": 1473,
       "themeBytes": 815,
       "assetBytes": 0,
-      "totalBytes": 19355,
+      "totalBytes": 19368,
       "limitBytes": 19456,
       "over": false,
       "note": "LineChart + Tooltip + Legend + CSS + theme.css"

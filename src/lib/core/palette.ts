@@ -1,4 +1,5 @@
 import { safeColor } from './escape.js';
+import { isFin } from './num.js';
 
 export const SERIES_COLORS: readonly string[] = /*#__PURE__*/ (() =>
   '13acf0 10b981 0d9488 f59e0b 2a6f97 d94e28 c93b3b 475569'
@@ -15,6 +16,5 @@ export const STATUS_COLORS: Readonly<Record<StatusKind, string>> = {
 };
 
 export function seriesColor(index: number, explicit?: string): string {
-  const idx = Number.isFinite(index) ? ((Math.trunc(index) % 8) + 8) % 8 : 0;
-  return safeColor(explicit, SERIES_COLORS[idx]);
+  return safeColor(explicit, SERIES_COLORS[isFin(index) ? ((Math.trunc(index) % 8) + 8) % 8 : 0]);
 }

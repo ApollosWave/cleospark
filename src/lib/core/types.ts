@@ -261,6 +261,7 @@ export interface StaticChartSpec {
   zones?: ReadonlyArray<ZoneSpec>;
   annotations?: ReadonlyArray<AnnotationSpec>;
   connectNulls?: boolean;
+  showPoints?: ShowPointsMode;
   zoomRange?: ZoomRange | null;
   stacked?: boolean;
   stackMode?: 'normal' | 'percent';

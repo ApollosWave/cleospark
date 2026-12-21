@@ -22,7 +22,8 @@ export interface SubpathRow {
 
 export const fmtBytes = (n: number): string => `${n.toLocaleString('en-US')} B`;
 
-const sizeBySubpath = new Map(benchmarksData.sizes.map((row) => [row.subpath, row]));
+const sizeBySubpath = new Map<string, (typeof benchmarksData.sizes)[number]>();
+for (const row of benchmarksData.sizes) if (!sizeBySubpath.has(row.subpath)) sizeBySubpath.set(row.subpath, row);
 const primBytes = sizeBySubpath.get('cleospark/svelte/primitives')?.totalBytes ?? 0;
 
 export const BENCHMARKS_META = {
@@ -44,7 +45,7 @@ export const TOC_ITEMS: ReadonlyArray<readonly [id: string, label: string]> = [
   ['accessibility', 'Accessibility and UTC']
 ];
 
-const RELEASE_TGZ = 'https://github.com/ApollosWave/cleospark/releases/download/v0.1.3/cleospark-0.1.3.tgz';
+const RELEASE_TGZ = 'https://github.com/ApollosWave/cleospark/releases/download/v0.1.4/cleospark-0.1.4.tgz';
 export const INSTALL_CMD = `npm install ${RELEASE_TGZ}`;
 
 export const QUICK_START_TABS: readonly QuickStartTab[] = [
@@ -66,13 +67,15 @@ export const QUICK_START_TABS: readonly QuickStartTab[] = [
     subpath: 'cleospark/vanilla',
     summary: 'Works in plain HTML or any framework wrapper (React, Vue, Stimulus) via an imperative handle.',
     code: `import 'cleospark/theme.css';
-import { mountChart } from 'cleospark/vanilla';
+import { createSyncGroup, mountChart, mountRangeSlider } from 'cleospark/vanilla';
 
-const handle = mountChart(document.getElementById('chart')!, {
-  kind: 'line', height: 260,
-  data: { x: [1, 2, 3, 4, 5], series: [{ id: 'visits', label: 'Visits', y: [120, 150, 140, 190, 210] }] }
+const data = { x: [1, 2, 3, 4, 5], series: [{ id: 'visits', label: 'Visits', y: [120, 150, 140, 190, 210] }] };
+const sync = createSyncGroup({ syncTooltips: true, syncZoom: true });
+const chart = mountChart(document.getElementById('chart')!, {
+  kind: 'line', height: 260, showPoints: 'auto', sync, data
 });
-// handle.update(nextSpec); handle.resetZoom(); handle.destroy();`
+const slider = mountRangeSlider(document.getElementById('slider')!, { data, sync });
+// chart.update(nextSpec); slider.reset(); chart.destroy(); slider.destroy();`
   },
   {
     id: 'ssr',
@@ -137,7 +140,7 @@ export const SUBPATH_GROUPS: ReadonlyArray<{ title: string; rows: readonly Subpa
   {
     title: 'Vanilla and micro-subpaths',
     rows: [
-      sub('cleospark/vanilla', 'mountChart (8 chart kinds) + mountScatter interactive vanilla controllers'),
+      sub('cleospark/vanilla', 'mountChart (8 chart kinds), mountRangeSlider, mountScatter, and createSyncGroup'),
       sub('cleospark/distribution-bar', 'HTML/CSS distribution strip and status strip renderers'),
       sub('cleospark/cohort', 'HTML/CSS cohort retention grid renderer'),
       sub('cleospark/map', 'Pre-projected SVG world map renderer (geometry separate)'),

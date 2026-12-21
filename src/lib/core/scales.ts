@@ -127,8 +127,12 @@ export function resolveYDomain(
   const { stacked, stackMode, includeZero, pad = 0, defaultAxisId = 'default' } = opts ?? {};
   const isLog = scale === 'log';
   const ok = (v?: number) => (isLog && (v ?? 1) <= 0 ? undefined : v);
-  const [min, max, softMin, softMax] = [ok(cfg?.min), ok(cfg?.max), ok(cfg?.softMin), ok(cfg?.softMax)];
-  if (stacked && stackMode === 'percent') return [min ?? (isLog ? 1 : 0), max ?? 100];
+  const min = ok(cfg?.min);
+  const max = ok(cfg?.max);
+  const softMin = ok(cfg?.softMin);
+  const softMax = ok(cfg?.softMax);
+  const lo0 = isLog ? 1 : 0;
+  if (stacked && stackMode === 'percent') return [min ?? lo0, max ?? 100];
   const active = series.filter((s) => s.visible !== false && (id === undefined || (s.yAxisId ?? defaultAxisId) === id));
 
   let lo = Infinity;
@@ -169,11 +173,8 @@ export function resolveYDomain(
     }
   }
 
-  if (!isFin(lo - hi)) return [min ?? (isLog ? 1 : 0), max ?? (isLog ? 10 : 1)];
-  if (includeZero && !isLog) {
-    lo = Math.min(lo, 0);
-    hi = Math.max(hi, 0);
-  }
+  if (!isFin(lo - hi)) return [min ?? lo0, max ?? (isLog ? 10 : 1)];
+  if (includeZero && !isLog) scan(0);
   if (softMin != null) lo = Math.min(lo, softMin);
   if (softMax != null) hi = Math.max(hi, softMax);
   if (pad > 0 && !isLog && hi > lo) {
@@ -195,7 +196,7 @@ export function resolveYDomain(
 
 export function resolveXIndices(
   x: ReadonlyArray<XDatum>,
-  zoomRange: ZoomRange | null,
+  zoomRange?: ZoomRange | null,
   scaleType?: ScaleType
 ): number[] {
   if (!zoomRange) return x.map((_, i) => i);

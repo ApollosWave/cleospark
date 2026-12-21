@@ -6,7 +6,7 @@ import { STATUS_COLORS, seriesColor } from './palette.js';
 import { createBandScale, createScale, inferXScaleType, resolveXIndices, resolveYDomain, toEpochMs } from './scales.js';
 import type { BandScale, NumericScale } from './scales.js';
 import { stackSeries } from './stack.js';
-import { logTicks, niceTicks, resolveAxisTicks, timeTicks } from './ticks.js';
+import { logTicks, niceTicks, timeTicks } from './ticks.js';
 import type { SeriesSpec, StaticChartSpec, XDatum } from './types.js';
 
 export const DEFAULT_EMPTY_TEXT = 'No data for this date range';
@@ -67,8 +67,8 @@ export function buildPlotLayout(spec: PlotLayoutSpec, widthPx = DEFAULT_WIDTH_PX
   const { xAxis: xa, yAxis, yAxes, zoomRange } = spec;
   const xType = inferXScaleType(rawX, xa?.scale);
   const vis = spec.data.series.filter((s) => s.visible !== false);
-  let xi = resolveXIndices(rawX, zoomRange ?? null, xType);
-  const empty = !rawX.length || !xi.length || !vis.length || !vis.some((s) => xi.some((i) => isFin(s.y[i])));
+  let xi = resolveXIndices(rawX, zoomRange, xType);
+  const empty = !xi.length || !vis.length || !vis.some((s) => xi.some((i) => isFin(s.y[i])));
 
   let xSc: NumericScale | null = null;
   let band: BandScale | null = null;
@@ -127,9 +127,9 @@ export function buildPlotLayout(spec: PlotLayoutSpec, widthPx = DEFAULT_WIDTH_PX
         defaultAxisId: dy
       });
       ySc.set(id, createScale(cfg?.scale, dom, [100, 0]));
-      const expY = resolveAxisTicks(cfg?.ticks);
+      const expY = cfg?.ticks?.map((t) => (typeof t === 'number' ? t : t.value)).filter(isFin);
       const yFn = cfg?.scale === 'log' ? logTicks : niceTicks;
-      yt.set(id, expY ? expY.map((t) => t.value) : yFn(dom[0], dom[1], cfg?.tickCount || 5));
+      yt.set(id, expY?.length ? expY : yFn(dom[0], dom[1], cfg?.tickCount || 5));
     }
 
     if (band) {
@@ -173,12 +173,11 @@ export function buildPlotLayout(spec: PlotLayoutSpec, widthPx = DEFAULT_WIDTH_PX
       const eff: RenderKind = kind === 'combo' ? (s.kind ?? 'line') : kind === 'sparkline' ? 'line' : kind;
       if (eff === 'bar') bi.push(idx);
       const sc = yAt(s.yAxisId);
-      const safe = (v: number): number | null => {
-        const y = sc(v);
+      const safe = (v: number | null | undefined): number | null => {
+        const y = isFin(v) ? sc(v) : NaN;
         return isFin(y) ? y : null;
       };
-      const mapY = (arr: ReadonlyArray<number | null | undefined>): Array<number | null> =>
-        xi.map((i) => (isFin(arr[i]) ? safe(arr[i] as number) : null));
+      const mapY = (arr: ReadonlyArray<number | null | undefined>): Array<number | null> => xi.map((i) => safe(arr[i]));
       const stY = (v: number): number => safe(v) ?? 100;
       const st = stacked[idx];
       return {

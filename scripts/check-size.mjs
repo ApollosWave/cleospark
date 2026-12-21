@@ -98,6 +98,14 @@ const TARGETS = [
     note: 'mountChart + theme.css (8 chart kinds)',
     code: entry('vanilla/index.js', 'mountChart')
   },
+  {
+    name: 'vanilla-range-slider',
+    subpath: 'cleospark/vanilla',
+    limitJs: 7 * 1024,
+    includeTheme: true,
+    note: 'mountRangeSlider + createSyncGroup + theme.css',
+    code: entry('vanilla/index.js', 'mountRangeSlider, createSyncGroup')
+  },
   ...SVELTE_SPECS.map(([name, slug, limitJs, rel, sym, note]) => ({
     name,
     subpath: `cleospark/svelte/${slug}`,

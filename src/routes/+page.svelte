@@ -5,7 +5,7 @@
   import CardPreview from './CardPreview.svelte';
   import { EXAMPLE_GROUPS, EXAMPLES } from './examples/catalog.js';
 
-  const RELEASE_TGZ = 'https://github.com/ApollosWave/cleospark/releases/download/v0.1.3/cleospark-0.1.3.tgz';
+  const RELEASE_TGZ = 'https://github.com/ApollosWave/cleospark/releases/download/v0.1.4/cleospark-0.1.4.tgz';
   const installSnippet = `npm install ${RELEASE_TGZ}`;
   const subpathSnippet = [
     `import 'cleospark/theme.css';`,
