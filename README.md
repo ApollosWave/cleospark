@@ -18,7 +18,7 @@
 
 Zero-dependency charting library for vanilla JS and Svelte 5, with zero-JS SSR strings.
 
-Live demo and API docs: [cleospark.pages.dev](https://cleospark.pages.dev/)
+Live demo and API docs: [cleospark.pages.dev](https://cleospark.pages.dev/) (LLM docs: [llms.txt](https://cleospark.pages.dev/llms.txt) · [llms-full.txt](https://cleospark.pages.dev/llms-full.txt))
 
 ## What It Gives You
 

@@ -65,6 +65,7 @@
     Zero-dependency charts for Svelte 5 and vanilla JavaScript, plus zero-JS server HTML. Import only the subpath you
     need, with light and dark tokens built in.
   </p>
+  <p class="meta">For AI coding tools: <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a></p>
 </section>
 <div class="layout">
   <nav class="toc" aria-label="On this page">
@@ -138,7 +139,7 @@
       {/each}
       <p class="meta">
         Generated {D.BENCHMARKS_META.generatedAt} on {D.BENCHMARKS_META.environment.cpu} (Node
-        <code>{D.BENCHMARKS_META.environment.node}</code>). Run <code>npm run size:write</code> to refresh.
+        <code>{D.BENCHMARKS_META.environment.node}</code>). Run <code>bun run size:write</code> to refresh.
       </p>
     </section>
 

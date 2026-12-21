@@ -41,7 +41,7 @@ export const CHART_SNIPPETS = {
 <BulletNeedle value={1.5} max={5} thresholds={lcpBands} formatValue={(v) => \`\${v.toFixed(1)}s\`} />
 <PhaseBreakdown phases={lcpPhases} markerLabel="LCP" afterValue={1.72} afterLabel="Defer scripts" unit="s" />
 <DistributionStrip segments={buckets} value="2.1s" height={6} />
-<FunnelChart stages={stages} scale="auto" />
+<FunnelChart data={stages} scale="auto" />
 <SparkFunnel data={stages} width={110} height={32} />
 <TrendIndicator value={-18.4} invert={true} label="Latency" />
 <ChartSkeleton kind="donut" height={180} />`,
