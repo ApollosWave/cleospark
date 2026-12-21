@@ -3,8 +3,13 @@
     ParetoGoal,
     ParetoOptions,
     PlottedScatterPoint,
+    PlottedScatterTrajectory,
     ScatterPoint,
-    ScatterQuadrant
+    ScatterQuadrant,
+    ScatterQuadrantBox,
+    ScatterShape,
+    ScatterTrajectory,
+    ScatterZoneLabelPos
   } from '../../core/pareto.js';
 </script>
 
@@ -17,8 +22,10 @@
     computeScatterLayout,
     type ParetoOptions,
     type PlottedScatterPoint,
+    type PlottedScatterTrajectory,
     type ScatterPoint,
-    type ScatterQuadrant
+    type ScatterQuadrant,
+    type ScatterTrajectory
   } from '../../core/pareto.js';
   import EmptyState from '../EmptyState.svelte';
   import { resolveGrid, type GridProp } from '../grid.js';
@@ -41,6 +48,8 @@
     formatY?: (value: number) => string;
     pareto?: boolean | (ParetoOptions & { label?: string; color?: string });
     quadrant?: ScatterQuadrant;
+    zones?: ReadonlyArray<ScatterQuadrant>;
+    trajectories?: ReadonlyArray<ScatterTrajectory>;
     grid?: GridProp;
     showLabels?: boolean;
     showLegend?: boolean;
@@ -71,6 +80,8 @@
     formatY,
     pareto = false,
     quadrant,
+    zones,
+    trajectories,
     grid,
     showLabels = true,
     showLegend = true,
@@ -94,7 +105,20 @@
 
   const resolvedGrid = $derived(resolveGrid(grid, undefined, undefined, undefined));
   const layout = $derived(
-    computeScatterLayout(points, { xScale, yScale, xMin, xMax, yMin, yMax, xTickCount, yTickCount, pareto, quadrant })
+    computeScatterLayout(points, {
+      xScale,
+      yScale,
+      xMin,
+      xMax,
+      yMin,
+      yMax,
+      xTickCount,
+      yTickCount,
+      pareto,
+      quadrant,
+      zones,
+      trajectories
+    })
   );
   const hovered = $derived(hoveredId ? (layout.points.find((p) => p.point.id === hoveredId) ?? null) : null);
 
@@ -136,6 +160,50 @@
   const famPxPoints = $derived(
     activeFamEntry ? activeFamEntry.points.map((p) => `${toPxX(p.xPct)},${toPxY(p.yPct)}`).join(' ') : ''
   );
+  const diamondPts = (cx: number, cy: number, r: number): string => {
+    const d = r * 1.35;
+    return `${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}`;
+  };
+  const renderedPoints = $derived(
+    layout.points.map((item) => ({
+      item,
+      cx: toPxX(item.xPct),
+      cy: toPxY(item.yPct),
+      r: hovered?.point.id === item.point.id ? item.radius + 1.5 : item.radius
+    }))
+  );
+  const trajActive = (tr: PlottedScatterTrajectory): boolean => !hasFocus || tr.points.some((p) => isHighlighted(p));
+
+  function ptAttrs(item: PlottedScatterPoint) {
+    const hi = isHighlighted(item);
+    const hollow = item.hollow;
+    return {
+      class: ['cs-sc-pt', hi ? 'is-hi' : 'is-dim', hollow && 'is-hollow'],
+      'data-id': item.point.id,
+      'data-pareto': item.isPareto ? 'true' : undefined,
+      'data-shape': item.shape,
+      fill: hollow ? 'var(--cs-bg, #ffffff)' : item.color,
+      'fill-opacity': hollow ? (hi ? 1 : 0.45) : hi ? 0.94 : 0.22,
+      stroke: hollow ? item.color : 'var(--cs-bg, #ffffff)',
+      'stroke-opacity': hi ? 1 : 0.25,
+      'stroke-width': hollow ? 2 : 1.5,
+      role: 'button' as const,
+      tabindex: 0,
+      'aria-label': `${item.point.label}: ${fmtXVal(item.point.x)}, ${fmtYVal(item.point.y)}`,
+      onpointerenter: (e: PointerEvent) => enterPoint(item, e),
+      onpointermove: movePoint,
+      onpointerleave: leavePoint,
+      onfocus: (e: FocusEvent) => focusPoint(item, e),
+      onblur: leavePoint,
+      onclick: (e: MouseEvent) => togglePoint(item, e),
+      onkeydown: (e: KeyboardEvent) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          togglePoint(item, e);
+        }
+      }
+    };
+  }
 
   function enterPoint(item: PlottedScatterPoint, e: PointerEvent): void {
     hoveredId = item.point.id;
@@ -200,7 +268,8 @@
     <div class="cs-sc-empty" style="height: {height}px"><EmptyState {empty} fallback="No scatter points" /></div>
   {:else}
     <ScatterLegend
-      quadrant={layout.quadrant}
+      zones={layout.zones}
+      trajectories={layout.trajectories}
       showPareto={Boolean(pareto && layout.paretoPath)}
       {paretoLabel}
       {paretoColor}
@@ -217,14 +286,25 @@
         <span class="cs-sc-ylabel">{yLabel}</span>
       {/if}
       <div class="cs-sc-plot" bind:this={stageEl}>
-        {#if layout.quadrant}
+        {#each layout.zones as z, zi (zi)}
           <div
-            class="cs-sc-quad"
-            style="left:{layout.quadrant.left}%;top:{layout.quadrant.top}%;width:{layout.quadrant.width}%;height:{layout
-              .quadrant.height}%;background:{layout.quadrant.color};opacity:{layout.quadrant.opacity}"
+            class={['cs-sc-quad', z.borderStyle !== 'none' && `is-${z.borderStyle}`]}
+            style="left:{z.left}%;top:{z.top}%;width:{z.width}%;height:{z.height}%;border-color:{z.borderColor}"
             aria-hidden="true"
-          ></div>
-        {/if}
+          >
+            <span class="cs-sc-quad-bg" style="background:{z.color};opacity:{z.opacity}"></span>
+            {#if (z.label || z.subtitle) && z.labelPosition !== 'legend'}
+              <div class={['cs-sc-quad-lbl', `pos-${z.labelPosition}`]}>
+                {#if z.label}
+                  <span class="cs-sc-quad-title" style="color:{z.borderColor}">{z.label}</span>
+                {/if}
+                {#if z.subtitle}
+                  <span class="cs-sc-quad-sub">{z.subtitle}</span>
+                {/if}
+              </div>
+            {/if}
+          </div>
+        {/each}
         {#if resolvedGrid.horizontal}
           {#each layout.yTicks as tk (tk.value)}
             <span
@@ -252,6 +332,20 @@
               stroke-linecap="round"
             />
           {/if}
+          {#each layout.trajectories as tr (tr.id)}
+            <polyline
+              class="cs-sc-traj"
+              data-trajectory={tr.id}
+              points={tr.points.map((p) => `${toPxX(p.xPct)},${toPxY(p.yPct)}`).join(' ')}
+              fill="none"
+              stroke={tr.color}
+              stroke-width={tr.strokeWidth}
+              stroke-dasharray={tr.dashed ? '6 4' : undefined}
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-opacity={trajActive(tr) ? 0.92 : 0.22}
+            />
+          {/each}
           {#if famPxPoints && activeFamEntry}
             <polyline
               class="cs-sc-family"
@@ -262,34 +356,14 @@
               stroke-opacity="0.72"
             />
           {/if}
-          {#each layout.points as item (item.point.id)}
-            <circle
-              class={['cs-sc-pt', isHighlighted(item) ? 'is-hi' : 'is-dim']}
-              data-id={item.point.id}
-              data-pareto={item.isPareto ? 'true' : undefined}
-              cx={toPxX(item.xPct)}
-              cy={toPxY(item.yPct)}
-              r={hovered?.point.id === item.point.id ? item.radius + 1.5 : item.radius}
-              fill={item.color}
-              fill-opacity={isHighlighted(item) ? 0.94 : 0.22}
-              stroke="var(--cs-bg, #ffffff)"
-              stroke-width="1.5"
-              role="button"
-              tabindex="0"
-              aria-label="{item.point.label}: {fmtXVal(item.point.x)}, {fmtYVal(item.point.y)}"
-              onpointerenter={(e) => enterPoint(item, e)}
-              onpointermove={movePoint}
-              onpointerleave={leavePoint}
-              onfocus={(e) => focusPoint(item, e)}
-              onblur={leavePoint}
-              onclick={(e) => togglePoint(item, e)}
-              onkeydown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  togglePoint(item, e);
-                }
-              }}
-            />
+          {#each renderedPoints as { item, cx, cy, r } (item.point.id)}
+            {#if item.shape === 'diamond'}
+              <polygon {...ptAttrs(item)} points={diamondPts(cx, cy, r)} />
+            {:else if item.shape === 'square'}
+              <rect {...ptAttrs(item)} x={cx - r} y={cy - r} width={r * 2} height={r * 2} rx="1.2" />
+            {:else}
+              <circle {...ptAttrs(item)} {cx} {cy} {r} />
+            {/if}
           {/each}
         </svg>
 
@@ -301,6 +375,7 @@
                   class={[
                     'cs-sc-lbl',
                     `pos-${item.labelPos}`,
+                    item.point.pinLabel && 'is-pinned',
                     hasFocus && !isHighlighted(item) && 'is-dim',
                     hovered?.point.id === item.point.id && 'is-active'
                   ]}
@@ -405,6 +480,48 @@
     top: 0;
     bottom: 0;
   }
+  .cs-sc-quad {
+    box-sizing: border-box;
+    &.is-solid {
+      border: 1px solid;
+    }
+    &.is-dashed {
+      border: 1.5px dashed;
+    }
+  }
+  .cs-sc-quad-bg {
+    position: absolute;
+    inset: 0;
+  }
+  .cs-sc-quad-lbl {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    white-space: nowrap;
+    font-size: 10.5px;
+    line-height: 1.25;
+    &.pos-inside-top {
+      top: 5px;
+      left: 8px;
+    }
+    &.pos-inside-top-right {
+      top: 5px;
+      right: 8px;
+      text-align: right;
+    }
+    &.pos-outside-top {
+      left: 0;
+      bottom: calc(100% + 4px);
+    }
+  }
+  .cs-sc-quad-title {
+    font-weight: 600;
+  }
+  .cs-sc-quad-sub {
+    color: var(--cs-text-muted, #64748b);
+    font-size: 10px;
+  }
   .cs-sc-gh {
     border-top: 1px solid var(--cs-grid, #e2e8f0);
     opacity: 0.8;
@@ -481,6 +598,9 @@
     }
     &.is-dim {
       opacity: 0.25;
+    }
+    &.is-pinned {
+      font-weight: 600;
     }
     &.is-active {
       font-weight: 700;

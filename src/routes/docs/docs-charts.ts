@@ -82,9 +82,25 @@ export const CHART_SNIPPETS = {
   {points}
   xScale="log"
   pareto={{ xGoal: 'min', yGoal: 'max', label: 'Pareto line' }}
-  quadrant={{ xMin: 0.04, xMax: 1.35, yMin: 35, yMax: 70, label: 'Most attractive' }}
+  zones={[
+    {
+      xMin: 0.04, xMax: 1.8, yMin: 35, yMax: 70,
+      color: 'var(--cs-good)', borderStyle: 'dashed',
+      label: 'Attractive quadrant', labelPosition: 'inside-top-right'
+    },
+    {
+      xMin: 0.03, xMax: 0.25, yMin: 28, yMax: 55,
+      color: 'var(--cs-poor)', borderStyle: 'dashed',
+      label: 'Target zone', subtitle: '$0.03-$0.25 · Score 28-55',
+      labelPosition: 'outside-top'
+    }
+  ]}
+  trajectories={[
+    { id: 'release', pointIds: ['v1', 'v2', 'v3'], color: 'var(--cs-series-1)', dashed: true, label: 'Release path' }
+  ]}
   bind:activeFamily
 />
+<!-- Point options: shape ('circle' | 'diamond' | 'square'), hollow, excludeFromPareto, pinLabel -->
 <RadarChart {axes} {series} min={0} max={100} levels={4} bind:activeId />`,
   treemap: `<script lang="ts">
   import TreemapChart from 'cleospark/svelte/treemap';

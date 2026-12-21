@@ -143,11 +143,11 @@
     {
       "name": "scatter-standalone",
       "subpath": "cleospark/scatter",
-      "jsBytes": 3789,
+      "jsBytes": 4085,
       "cssBytes": 0,
       "themeBytes": 0,
       "assetBytes": 0,
-      "totalBytes": 3789,
+      "totalBytes": 4085,
       "limitBytes": 4096,
       "over": false,
       "note": "renderScatterSVG"

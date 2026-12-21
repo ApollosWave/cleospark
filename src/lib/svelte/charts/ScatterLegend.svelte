@@ -1,8 +1,9 @@
 <script lang="ts">
-  import type { ScatterGroupItem, ScatterQuadrantBox } from '../../core/pareto.js';
+  import type { PlottedScatterTrajectory, ScatterGroupItem, ScatterQuadrantBox } from '../../core/pareto.js';
 
   interface Props {
-    quadrant: ScatterQuadrantBox | null;
+    zones: ReadonlyArray<ScatterQuadrantBox>;
+    trajectories: ReadonlyArray<PlottedScatterTrajectory>;
     showPareto: boolean;
     paretoLabel: string;
     paretoColor: string;
@@ -15,7 +16,8 @@
   }
 
   let {
-    quadrant,
+    zones,
+    trajectories,
     showPareto,
     paretoLabel,
     paretoColor,
@@ -26,19 +28,31 @@
     activeGroup,
     onToggleGroup
   }: Props = $props();
+
+  const legendZones = $derived(zones.filter((z) => z.label && z.labelPosition === 'legend'));
+  const legendTraj = $derived(trajectories.filter((t) => t.label));
 </script>
 
-{#if quadrant?.label || showPareto || (focusedFamily && familyColor)}
+{#if legendZones.length > 0 || legendTraj.length > 0 || showPareto || (focusedFamily && familyColor)}
   <div class="cs-sc-keys">
-    {#if quadrant?.label}
+    {#each legendZones as z, zi (zi)}
       <span class="cs-sc-key">
         <span
           class="cs-sc-qbox"
-          style="background: {quadrant.color}; opacity: {Math.max(0.25, quadrant.opacity * 2)}"
+          style="background: {z.color}; opacity: {Math.max(
+            0.25,
+            z.opacity * 2
+          )}; border-color: {z.borderColor}; border-style: {z.borderStyle === 'dashed' ? 'dashed' : 'solid'}"
         ></span>
-        {quadrant.label}
+        {z.label}
       </span>
-    {/if}
+    {/each}
+    {#each legendTraj as tr (tr.id)}
+      <span class="cs-sc-key">
+        <span class="cs-sc-tline" style="border-top: 2px {tr.dashed ? 'dashed' : 'solid'} {tr.color}"></span>
+        {tr.label}
+      </span>
+    {/each}
     {#if focusedFamily && familyColor}
       <span class="cs-sc-key">
         <span class="cs-sc-fline" style="background: {familyColor}"></span>
@@ -119,6 +133,9 @@
   .cs-sc-pline {
     width: 18px;
     border-top: 2px dotted var(--cs-text, #0f172a);
+  }
+  .cs-sc-tline {
+    width: 18px;
   }
   .cs-sc-dot {
     width: 8px;
