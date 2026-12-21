@@ -101,6 +101,7 @@ export const CHART_SNIPPETS = {
   bind:activeFamily
 />
 <!-- Point options: shape ('circle' | 'diamond' | 'square'), hollow, excludeFromPareto, pinLabel -->
+<!-- Vanilla JS: import { mountScatter } from 'cleospark/scatter'; mountScatter(el, { points, zones, onPointClick }) -->
 <RadarChart {axes} {series} min={0} max={100} levels={4} bind:activeId />`,
   treemap: `<script lang="ts">
   import TreemapChart from 'cleospark/svelte/treemap';

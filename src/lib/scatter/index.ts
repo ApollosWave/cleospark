@@ -16,14 +16,17 @@ import type {
   ScatterTrajectory,
   ScatterZoneLabelPos
 } from '../core/pareto.js';
+import { mountScatter, type MountScatterOptions, type ScatterHandle } from './mount.js';
 
-export { computeParetoFrontier, computeScatterLayout };
+export { computeParetoFrontier, computeScatterLayout, mountScatter };
 export type {
+  MountScatterOptions,
   ParetoGoal,
   ParetoOptions,
   PlottedScatterPoint,
   PlottedScatterTrajectory,
   ScatterGroupItem,
+  ScatterHandle,
   ScatterLayout,
   ScatterLayoutOptions,
   ScatterPoint,

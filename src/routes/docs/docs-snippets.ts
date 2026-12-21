@@ -44,7 +44,7 @@ export const TOC_ITEMS: ReadonlyArray<readonly [id: string, label: string]> = [
   ['accessibility', 'Accessibility and UTC']
 ];
 
-const RELEASE_TGZ = 'https://github.com/ApollosWave/cleospark/releases/download/v0.1.2/cleospark-0.1.2.tgz';
+const RELEASE_TGZ = 'https://github.com/ApollosWave/cleospark/releases/download/v0.1.3/cleospark-0.1.3.tgz';
 export const INSTALL_CMD = `npm install ${RELEASE_TGZ}`;
 
 export const QUICK_START_TABS: readonly QuickStartTab[] = [
@@ -137,7 +137,7 @@ export const SUBPATH_GROUPS: ReadonlyArray<{ title: string; rows: readonly Subpa
   {
     title: 'Vanilla and micro-subpaths',
     rows: [
-      sub('cleospark/vanilla', 'mountChart imperative controller (8 chart kinds + theme.css)'),
+      sub('cleospark/vanilla', 'mountChart (8 chart kinds) + mountScatter interactive vanilla controllers'),
       sub('cleospark/distribution-bar', 'HTML/CSS distribution strip and status strip renderers'),
       sub('cleospark/cohort', 'HTML/CSS cohort retention grid renderer'),
       sub('cleospark/map', 'Pre-projected SVG world map renderer (geometry separate)'),
@@ -147,7 +147,7 @@ export const SUBPATH_GROUPS: ReadonlyArray<{ title: string; rows: readonly Subpa
       sub('cleospark/sparkline', 'Standalone sparkline DOM helper and renderer'),
       sub('cleospark/lineage', 'Staged pipeline lineage DAG layout and SVG renderer'),
       sub('cleospark/trace', 'HTML/CSS request trace waterfall renderer'),
-      sub('cleospark/scatter', 'Pareto frontier math, log scatter layout, and standalone SVG renderer'),
+      sub('cleospark/scatter', 'Pareto math, log scatter layout, renderScatterSVG, and mountScatter'),
       sub('cleospark/radar', 'Polar radar polygon math and standalone SVG renderer')
     ]
   },

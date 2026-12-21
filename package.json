@@ -1,6 +1,6 @@
 {
   "name": "cleospark",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Zero-dependency, SSR-first charting library for vanilla JS, SSR, and Svelte 5.",
   "author": "ApollosWave LLC",
   "license": "BSD-3-Clause",

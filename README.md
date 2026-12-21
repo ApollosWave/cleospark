@@ -34,11 +34,11 @@ Live demo and API docs: [cleospark.pages.dev](https://cleospark.pages.dev/) (LLM
 Install the prebuilt tarball directly from GitHub Releases (works with `bun`, `npm`, `pnpm`, and `yarn` with no build step):
 
 ```bash
-bun add https://github.com/ApollosWave/cleospark/releases/download/v0.1.2/cleospark-0.1.2.tgz
+bun add https://github.com/ApollosWave/cleospark/releases/download/v0.1.3/cleospark-0.1.3.tgz
 ```
 
 ```bash
-npm install https://github.com/ApollosWave/cleospark/releases/download/v0.1.2/cleospark-0.1.2.tgz
+npm install https://github.com/ApollosWave/cleospark/releases/download/v0.1.3/cleospark-0.1.3.tgz
 ```
 
 Import the stylesheet once at your app root:
