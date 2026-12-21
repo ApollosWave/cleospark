@@ -57,17 +57,18 @@
     commit(i === null ? null : buildSliceContext(p.data.x, layout.visibleSeries, i), emit, ptr);
   };
 
+  const setZ = (next: ZoomRange | null): void => {
+    internalZoom = zoomRange = next;
+  };
+
   const actions = {
     setHover(x: XDatum | null, pt?: TooltipContext | null, ptr?: readonly [number, number]): void {
-      if (pt !== undefined) {
-        commit(pt, true, ptr);
-        return;
-      }
-      hoverAt(x, true, ptr);
+      if (pt !== undefined) commit(pt, true, ptr);
+      else hoverAt(x, true, ptr);
     },
     setZoom(range: ZoomRange | null): void {
       const next = range === null ? null : clampZoomRange(range, layout.fullXBounds);
-      internalZoom = zoomRange = next;
+      setZ(next);
       p.onZoomChange?.(next);
       p.sync?.setZoom(next, chartId);
     },
@@ -100,7 +101,7 @@
     if (p.followLive && prevMax !== null && cur > prevMax) {
       const adv = advanceFollowLive(activeZoom, prevMax, cur, true);
       if (adv !== activeZoom) {
-        internalZoom = zoomRange = adv;
+        setZ(adv);
         p.onZoomChange?.(adv);
       }
     }
@@ -128,20 +129,25 @@
       lx = st.x;
       lz = st.zoomRange;
       if (st.sourceId === chartId) return;
-      if (sync.syncZoom && zc) internalZoom = zoomRange = st.zoomRange;
+      if (sync.syncZoom && zc) setZ(st.zoomRange);
       if (sync.syncTooltips && xc) hoverAt(st.x, false);
     });
   });
 
   const ctx = setChartContext(
     new Proxy(actions as ChartContext, {
-      get(target, key) {
-        if (key === 'active') return active;
-        if (key === 'activeIndex') return active?.pointIndex ?? null;
-        if (key === 'cursorPx') return cursorPx;
-        if (key === 'plotEl') return plotEl;
-        return key in target ? target[key as keyof typeof target] : layout[key as keyof ChartLayout];
-      }
+      get: (t, k) =>
+        k === 'active'
+          ? active
+          : k === 'activeIndex'
+            ? (active?.pointIndex ?? null)
+            : k === 'cursorPx'
+              ? cursorPx
+              : k === 'plotEl'
+                ? plotEl
+                : k in t
+                  ? t[k as keyof typeof t]
+                  : layout[k as keyof ChartLayout]
     })
   );
 </script>
@@ -150,7 +156,7 @@
   bind:this={containerEl}
   class="cs-chart {p.class ?? ''}"
   style="height:{layout.height}px{p.style ? `;${p.style}` : ''}"
-  role="img"
+  role="group"
   aria-label={p.ariaLabel ?? 'Chart'}
 >
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -172,11 +178,11 @@
 {@render p.below?.(ctx)}
 
 <style>
-  .cs-chart {
+  :global(.cs-chart) {
     position: relative;
     width: 100%;
   }
-  .cs-plot {
+  :global(.cs-chart > .cs-plot) {
     position: absolute;
     outline: 0;
     touch-action: pan-y;

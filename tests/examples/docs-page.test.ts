@@ -4,6 +4,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import pkg from '../../package.json';
 import Layout from '../../src/routes/+layout.svelte';
 import benchmarksData from '../../src/routes/benchmarks-data.json';
 import DocsPage from '../../src/routes/docs/+page.svelte';
@@ -121,6 +122,13 @@ describe('Docs page (/docs)', () => {
     }
     expect(text).toContain(benchmarksData.generatedAt);
     expect(host.querySelectorAll('.swatch').length).toBe(D.THEME_TOKENS.filter((t) => t[4]).length);
+
+    // Every public export in package.json (except ./package.json) must have its own /docs row.
+    const docSubpaths = new Set(D.SUBPATH_GROUPS.flatMap((g) => g.rows.map((r) => r.subpath)));
+    for (const key of Object.keys(pkg.exports)) {
+      if (key === './package.json') continue;
+      expect(docSubpaths.has(`cleospark/${key.slice(2)}`)).toBe(true);
+    }
   });
 
   // Failure mode: /docs accesses browser globals (window/document/navigator/ResizeObserver) during SSR prerender.

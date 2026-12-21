@@ -37,6 +37,16 @@ describe('format', () => {
     expect(formatSI(-0.004, 2)).toBe('0');
     expect(formatSI(-0.06, 1)).toBe('-0.1');
   });
+
+  // Failure mode: formatSI(999950) emits '1000k' instead of promoting to '1M', and minorUnits hardcodes 2 decimals for JPY/KWD.
+  it('promotes SI units on rounding rollover and respects ISO-4217 minor unit digits for JPY and KWD', () => {
+    expect(formatSI(999_950, 1)).toBe('1M');
+    expect(formatSI(-999_950, 1)).toBe('-1M');
+    expect(formatSI(999.96, 1)).toBe('1k');
+    expect(formatValue(1500, { kind: 'currency', currency: 'JPY', minorUnits: true })).toBe('¥1,500');
+    expect(formatValue(-500, { kind: 'currency', currency: 'JPY', minorUnits: true })).toBe('-¥500');
+    expect(formatValue(12345, { kind: 'currency', currency: 'KWD', minorUnits: true })).toContain('12.345');
+  });
 });
 
 describe('tooltip-pos', () => {

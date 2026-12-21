@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import type { ColumnarData, ZoomRange } from '../../src/lib/core/types.js';
 import ComboChart from '../../src/lib/svelte/charts/ComboChart.svelte';
 import LineChart from '../../src/lib/svelte/charts/LineChart.svelte';
+import Sparkline from '../../src/lib/svelte/charts/Sparkline.svelte';
 import StackedAreaChart from '../../src/lib/svelte/charts/StackedAreaChart.svelte';
 
 let ssrServer: ViteDevServer;
@@ -239,5 +240,73 @@ describe('Wave 2B Cartesian Engine A unification regressions', () => {
     const gap23 = eRects[3].x - (eRects[2].x + eRects[2].w);
     expect(gap01).toBeCloseTo(gap12, 2);
     expect(gap12).toBeCloseTo(gap23, 2);
+  });
+
+  // Failure mode: Chart role=img, Reset zoom hijacked by brush, quadtree leaks rAF on leave, or Sparkline leaks CSS.
+  it('uses role=group, ignores Reset zoom in brush capture, cancels quadtree rAF, and sanitizes Sparkline', () => {
+    const onZoom = vi.fn();
+    const host = mountChart(LineChart, {
+      data: twoSeriesData,
+      width: 480,
+      height: 220,
+      zoomable: true,
+      zoomRange: [1, 2],
+      onZoomChange: onZoom
+    });
+    expect(host.querySelector('.cs-chart')?.getAttribute('role')).toBe('group');
+    const resetBtn = host.querySelector<HTMLButtonElement>('.cs-zr')!;
+    expect(resetBtn).not.toBeNull();
+    const plotEl = host.querySelector<HTMLElement>('.cs-plot')!;
+    const setCapture = vi.fn();
+    plotEl.setPointerCapture = setCapture;
+    resetBtn.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerId: 7, bubbles: true }));
+    expect(setCapture).not.toHaveBeenCalled();
+    resetBtn.click();
+    flushSync();
+    expect(onZoom).toHaveBeenLastCalledWith(null);
+
+    const pending: Array<FrameRequestCallback> = [];
+    const origRaf = globalThis.requestAnimationFrame;
+    const origCaf = globalThis.cancelAnimationFrame;
+    const caf = vi.fn();
+    globalThis.requestAnimationFrame = ((cb: FrameRequestCallback) => {
+      pending.push(cb);
+      return pending.length;
+    }) as typeof requestAnimationFrame;
+    globalThis.cancelAnimationFrame = caf as typeof cancelAnimationFrame;
+    try {
+      const onHover = vi.fn();
+      const qHost = mountChart(LineChart, {
+        data: twoSeriesData,
+        width: 480,
+        height: 220,
+        hoverMode: 'point',
+        onHover
+      });
+      const qPlot = qHost.querySelector<HTMLElement>('.cs-plot')!;
+      qPlot.dispatchEvent(new PointerEvent('pointermove', { clientX: 50, clientY: 50, bubbles: true }));
+      expect(pending.length).toBeGreaterThan(0);
+      qPlot.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      expect(caf).toHaveBeenCalled();
+    } finally {
+      globalThis.requestAnimationFrame = origRaf;
+      globalThis.cancelAnimationFrame = origCaf;
+    }
+
+    const spHost = document.createElement('div');
+    document.body.appendChild(spHost);
+    const spHandle = mount(Sparkline, {
+      target: spHost,
+      props: {
+        values: [1, 3, 2],
+        comparison: [1, 2, 2],
+        stroke: 'red;background:url(evil)',
+        comparisonStroke: 'expression(bad())'
+      }
+    });
+    flushSync();
+    expect(spHost.innerHTML).not.toContain('url(');
+    expect(spHost.innerHTML).not.toContain('expression(');
+    unmount(spHandle);
   });
 });

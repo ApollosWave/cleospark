@@ -42,17 +42,24 @@ const STANDALONE_SPECS = [
   ['distribution-bar-standalone', 'distribution-bar', 922, 'renderDistributionStrip'],
   ['cohort-standalone', 'cohort', 1024, 'renderCohortGrid'],
   ['map-standalone', 'map', 1638, 'renderWorldMapSVG', 'renderWorldMapSVG (no geometry)'],
+  ['radar-standalone', 'radar', 2048, 'renderRadarSVG'],
   ['sankey-standalone', 'sankey', 2253, 'layoutSankey'],
   ['treemap-standalone', 'treemap', 2304, 'renderTreemapSVG'],
   ['sparkline-standalone', 'sparkline', 2560, 'mountSparkline'],
   ['lineage-standalone', 'lineage', 3277, 'renderLineageSVG'],
-  ['trace-standalone', 'trace', 3584, 'renderTraceWaterfall']
+  ['trace-standalone', 'trace', 3584, 'renderTraceWaterfall'],
+  ['scatter-standalone', 'scatter', 4096, 'renderScatterSVG']
 ];
 
 const SVELTE_SPECS = [
   ['svelte-metric-header', 'metric-header', 4096, 'svelte/MetricHeader.svelte', 'MetricHeader'],
+  ['svelte-map', 'map', 6144, 'svelte/charts/WorldMap.svelte', 'WorldMap'],
+  ['svelte-sankey', 'sankey', 7680, 'svelte/charts/SankeyChart.svelte', 'SankeyChart'],
   ['svelte-funnel', 'funnel', 7680, 'svelte/charts/FunnelChart.svelte', 'FunnelChart'],
   ['svelte-donut', 'donut', 8192, 'svelte/charts/DonutChart.svelte', 'DonutChart'],
+  ['svelte-lineage', 'lineage', 9216, 'svelte/charts/LineageGraph.svelte', 'LineageGraph'],
+  ['svelte-treemap', 'treemap', 10240, 'svelte/charts/TreemapChart.svelte', 'TreemapChart'],
+  ['svelte-area', 'area', 18432, 'svelte/charts/StackedAreaChart.svelte', 'StackedAreaChart'],
   ['svelte-bar', 'bar', 22528, 'svelte/charts/BarChart.svelte', 'BarChart', 'BarChart (9 modes) + CSS + theme.css']
 ];
 

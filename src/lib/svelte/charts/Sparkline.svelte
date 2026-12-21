@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
+  import { safeColor } from '../../core/escape.js';
   import { deltaPct, formatDelta, formatValue as fmtPreset } from '../../core/format.js';
   import { SERIES_COLORS } from '../../core/palette.js';
   import { computeSparkBars, computeSparkline, snapX, type SparkBarThreshold } from '../../core/presets/sparkline.js';
@@ -95,7 +96,8 @@
   const resolvedWidth = $derived(width ?? (compact ? 64 : measuredWidth > 0 ? measuredWidth : 240));
   const resolvedHeight = $derived(height ?? (compact ? 20 : 32));
   const displayDelta = $derived(showDelta ?? compact);
-  const resolvedCompStroke = $derived(comparisonStroke ?? stroke);
+  const safeStroke = $derived(safeColor(stroke, SERIES_COLORS[1]));
+  const resolvedCompStroke = $derived(comparisonStroke ? safeColor(comparisonStroke, safeStroke) : safeStroke);
   const compOpacity = $derived(comparisonStroke ? 0.5 : 0.34);
   const geo = $derived(
     computeSparkline({
@@ -105,7 +107,7 @@
       splitIndex,
       width: resolvedWidth,
       height: resolvedHeight,
-      stroke,
+      stroke: safeStroke,
       comparisonStroke: resolvedCompStroke,
       strokeWidth,
       baseline,
@@ -156,12 +158,17 @@
     const c = fin(comparison?.[idx]);
     return { index: idx, x: x && idx < x.length ? x[idx] : idx, value: v, comparison: c, deltaPct: deltaPct(v, c) };
   };
-  const hoverInfo = $derived(
-    hoverIdx !== null && hoverIdx >= 0 && hoverIdx < values.length ? toHoverInfo(hoverIdx) : null
+  const activeHoverIdx = $derived(hoverIdx !== null && hoverIdx >= 0 && hoverIdx < values.length ? hoverIdx : null);
+  const hoverInfo = $derived(activeHoverIdx !== null ? toHoverInfo(activeHoverIdx) : null);
+  const hoverLeftPct = $derived(
+    activeHoverIdx !== null && activeHoverIdx < geo.xPx.length && geo.w > 0
+      ? (geo.xPx[activeHoverIdx] / geo.w) * 100
+      : null
   );
-  const hoverLeftPct = $derived(hoverIdx !== null && geo.w > 0 ? (geo.xPx[hoverIdx] / geo.w) * 100 : null);
   const hoverTopPct = $derived(
-    hoverIdx !== null && geo.h > 0 && geo.yPx[hoverIdx] !== null ? (geo.yPx[hoverIdx]! / geo.h) * 100 : null
+    activeHoverIdx !== null && activeHoverIdx < geo.yPx.length && geo.h > 0 && geo.yPx[activeHoverIdx] !== null
+      ? (geo.yPx[activeHoverIdx]! / geo.h) * 100
+      : null
   );
   const dashedPaths = $derived(
     (
@@ -249,7 +256,7 @@
             width={b.w}
             height={b.h}
             rx="1"
-            fill={b.color ?? stroke}
+            fill={b.color ?? safeStroke}
             fill-opacity={hoverIdx === null ? 0.78 : hoverIdx === b.i ? 1 : 0.42}
           />
         {/each}
@@ -297,14 +304,14 @@
             class="cs-spark-elapsed"
             d={geo.e}
             fill="none"
-            {stroke}
+            stroke={safeStroke}
             stroke-width={strokeWidth}
             stroke-linejoin="round"
             stroke-linecap="round"
           />
         {/if}
         {#if geo.dot}
-          <circle class="cs-spark-dot" cx={geo.dot[0]} cy={geo.dot[1]} r={strokeWidth} fill={stroke} />
+          <circle class="cs-spark-dot" cx={geo.dot[0]} cy={geo.dot[1]} r={strokeWidth} fill={safeStroke} />
         {/if}
       {/if}
     </svg>
@@ -318,7 +325,7 @@
     {#if kind !== 'bar' && hoverLeftPct !== null && hoverTopPct !== null}
       <span
         class="cs-spark-hover-dot"
-        style="left: {hoverLeftPct}%; top: {hoverTopPct}%; background: {stroke}"
+        style="left: {hoverLeftPct}%; top: {hoverTopPct}%; background: {safeStroke}"
         aria-hidden="true"
       ></span>
     {/if}

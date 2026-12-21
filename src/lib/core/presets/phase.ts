@@ -1,3 +1,4 @@
+import { safeColor } from '../escape.js';
 import { niceTicks } from '../ticks.js';
 
 export type PhaseTone = 'hollow' | 'line' | 'solid' | 'muted' | 'accent';
@@ -66,7 +67,13 @@ export function computePhaseLayout(
     const val = typeof p.value === 'number' && Number.isFinite(p.value) && p.value > 0 ? p.value : 0;
     const start = cursor;
     cursor += val;
-    return { ...p, value: val, start, tone: p.tone ?? 'solid' };
+    return {
+      ...p,
+      value: val,
+      start,
+      tone: p.tone ?? 'solid',
+      color: p.color ? safeColor(p.color, '') || undefined : undefined
+    };
   });
   const total = cursor;
   const hasAfter = typeof opts.afterValue === 'number' && Number.isFinite(opts.afterValue) && opts.afterValue >= 0;

@@ -97,7 +97,7 @@
   }
 </script>
 
-<div class="cs-root cs-radar {className}" style={styleAttr} bind:this={rootEl} role="img" aria-label={ariaLabel}>
+<div class="cs-root cs-radar {className}" style={styleAttr} bind:this={rootEl} role="group" aria-label={ariaLabel}>
   {#if layout.spokes.length === 0 || layout.polygons.length === 0}
     <div class="cs-radar-empty" style="height: {size}px"><EmptyState {empty} fallback="No radar data" /></div>
   {:else}

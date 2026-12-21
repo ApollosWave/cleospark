@@ -28,24 +28,25 @@
 
 <div class="cs-legend {className}" role="group" aria-label="Series legend">
   {#each list as spec, idx (spec.id)}
+    {const vis = $derived(isVis(spec))}
+    {const col = $derived(seriesColor(spec, idx))}
     <button
       type="button"
       class="cs-legend-item"
-      aria-pressed={isVis(spec)}
+      aria-pressed={vis}
       data-series-id={spec.id}
-      data-visible={isVis(spec)}
+      data-visible={vis}
       onclick={(e) => onClick(spec, e)}
     >
       {#if item}
-        {@render item(spec, isVis(spec), idx)}
+        {@render item(spec, vis, idx)}
       {:else}
-        <span class="cs-legend-swatch" style="background:{seriesColor(spec, idx)}"></span
-        ><span>{spec.label ?? spec.id}</span>
+        <span class="cs-legend-swatch" style="background:{col}"></span><span>{spec.label ?? spec.id}</span>
       {/if}
     </button>
     {#if spec.comparison && spec.comparisonLabel}
-      <span class="cs-legend-cmp" data-comparison-of={spec.id} data-visible={isVis(spec)}>
-        <span class="cs-legend-dash" style="background:{seriesColor(spec, idx)}"></span>
+      <span class="cs-legend-cmp" data-comparison-of={spec.id} data-visible={vis}>
+        <span class="cs-legend-dash" style="background:{col}"></span>
         <span>{spec.comparisonLabel}</span>
       </span>
     {/if}

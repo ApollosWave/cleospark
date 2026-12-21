@@ -40,7 +40,7 @@ In an ERB view:
 
 ## 2. Stimulus Controller (`app/javascript/controllers/cleospark_controller.js`)
 
-Install `cleospark` with npm or pin the built `dist/vanilla/index.js` and `dist/theme.css` files in your asset pipeline.
+Install `cleospark` from the GitHub Releases tarball (`npm install https://github.com/ApollosWave/cleospark/releases/download/v0.1.1/cleospark-0.1.1.tgz`) or pin the built `dist/vanilla/index.js` and `dist/theme.css` files in your asset pipeline.
 
 ```js
 import { Controller } from '@hotwired/stimulus';

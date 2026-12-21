@@ -57,6 +57,7 @@
     class: className = ''
   }: Props = $props();
 
+  let rootEl = $state<HTMLDivElement>();
   let scrollEl = $state<HTMLDivElement>();
   let containerWidth = $state(0);
   let selectedId = $state<string | null>(null);
@@ -149,6 +150,16 @@
 
   function onKey(e: KeyboardEvent): void {
     if (e.key !== 'Escape') return;
+    const t = e.target;
+    if (
+      rootEl &&
+      t instanceof Element &&
+      t !== document.body &&
+      t !== document.documentElement &&
+      !rootEl.contains(t)
+    ) {
+      return;
+    }
     const hadLock = lockedId !== null;
     selectedId = hoveredId = focusedId = null;
     anchorRect = null;
@@ -158,7 +169,7 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class={['cs-root', 'cs-lineage', className]} role="region" aria-label={ariaLabel}>
+<div bind:this={rootEl} class={['cs-root', 'cs-lineage', className]} role="region" aria-label={ariaLabel}>
   {#if layout.nodes.length === 0}
     <EmptyState {empty} fallback="No lineage nodes" class="cs-lineage-empty" />
   {:else}

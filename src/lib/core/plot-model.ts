@@ -59,7 +59,7 @@ export interface PlotLayout {
 }
 
 export const formatX = (spec: StaticChartSpec, d: XDatum, fallback: string): string =>
-  spec.formatX ? spec.formatX(d) : spec.xAxis?.format ? spec.xAxis.format(d) : fallback;
+  spec.formatX?.(d) ?? spec.xAxis?.format?.(d) ?? fallback;
 
 export function buildPlotLayout(spec: PlotLayoutSpec, widthPx = DEFAULT_WIDTH_PX): PlotLayout {
   const kind: ChartKind = spec.kind ?? (spec.stacked ? 'stacked-area' : 'line');
@@ -85,6 +85,8 @@ export function buildPlotLayout(spec: PlotLayoutSpec, widthPx = DEFAULT_WIDTH_PX
   const zs: RenderedZone[] = [];
   let vl: VerticalAnnotationPlacement[] = [];
 
+  const minGap = (ns: ReadonlyArray<number>): number =>
+    ns.reduce((m, v, i) => (i && v !== ns[i - 1] ? Math.min(m, Math.abs(v - ns[i - 1])) : m), Infinity);
   const xOf = (v: XDatum): number => (band ? band(String(v)) + band.bandwidth / 2 : xSc ? xSc(toEpochMs(v)) : 50);
   const yAt = (id?: string): NumericScale => ySc.get(id ?? dy) ?? ySc.get(dy)!;
 
@@ -102,8 +104,11 @@ export function buildPlotLayout(spec: PlotLayoutSpec, widthPx = DEFAULT_WIDTH_PX
       const bnd = (ns: number[]): [number, number] | null => minMaxFinite(logX ? ns.filter((n) => n > 0) : ns);
       const vb = bnd(xn);
       const all = (zoomRange ? bnd(rawX.map(toEpochMs)) : vb) ?? (logX ? ([1, 10] as const) : ([0, 1] as const));
-      xb = [xa?.min ?? all[0], xa?.max ?? all[1]];
-      xSc = createScale(xType, zoomRange ? (vb ?? all) : xb, [0, 100]);
+      const gap =
+        !logX && (kind === 'bar' || (kind === 'combo' && vis.some((s) => s.kind === 'bar'))) ? minGap(xn) : Infinity;
+      const pad = isFin(gap) ? gap / 2 : 0;
+      xb = [xa?.min ?? all[0] - pad, xa?.max ?? all[1] + pad];
+      xSc = createScale(xType, zoomRange && vb ? [vb[0] - pad, vb[1] + pad] : xb, [0, 100]);
     }
     xc = xv.map(xOf);
 
@@ -113,8 +118,8 @@ export function buildPlotLayout(spec: PlotLayoutSpec, widthPx = DEFAULT_WIDTH_PX
 
     for (const id of new Set([dy, ...vis.map(axisId)])) {
       const list = vis.filter((s) => axisId(s) === id);
-      const cfg = (yAxes && yAxes[id]) || yAxis;
-      const includeZero = /area|bar/.test(kind) || isStacked || list.some((s) => s.kind === 'bar' || s.kind === 'area');
+      const cfg = yAxes?.[id] || yAxis;
+      const includeZero = /area|bar/.test(kind) || isStacked || list.some((s) => /area|bar/.test(s.kind ?? ''));
       const dom = resolveYDomain(list.length ? list : vis, yDomIdx, cfg, {
         stacked: isStacked,
         stackMode: spec.stackMode,
@@ -130,13 +135,15 @@ export function buildPlotLayout(spec: PlotLayoutSpec, widthPx = DEFAULT_WIDTH_PX
     if (band) {
       const step = Math.max(1, Math.ceil(xv.length / Math.max(2, Math.floor(widthPx / 72))));
       for (let i = 0; i < xv.length; i += step) xt.push([xc[i], xv[i]]);
-    } else if (xSc) {
-      const [d0, d1] = xSc.domain;
+    } else {
+      const [d0, d1] = xSc!.domain;
       const raw =
         xType === 'log'
           ? logTicks(d0, d1, xa?.tickCount ?? 6)
-          : (xType === 'time' ? timeTicks : niceTicks)(d0, d1, xa?.tickCount, widthPx);
-      for (const v of raw) xt.push([xSc(v), xType === 'time' ? new Date(v) : v]);
+          : xType === 'time'
+            ? timeTicks(d0, d1, xa?.tickCount, widthPx, xa?.timeZone ?? spec.timeZone)
+            : niceTicks(d0, d1, xa?.tickCount, widthPx);
+      for (const v of raw) xt.push([xSc!(v), xType === 'time' ? new Date(v) : v]);
     }
 
     const stacked = isStacked
@@ -148,7 +155,7 @@ export function buildPlotLayout(spec: PlotLayoutSpec, widthPx = DEFAULT_WIDTH_PX
       const sc = isX ? xSc : yAt(z.yAxisId);
       const a = sc ? sc(z.from) : 0;
       const b = sc ? sc(z.to) : 0;
-      if (!Number.isFinite(a + b)) continue;
+      if (!isFin(a + b)) continue;
       const lo = Math.min(a, b);
       const sz = Math.abs(b - a);
       zs.push([
@@ -166,44 +173,38 @@ export function buildPlotLayout(spec: PlotLayoutSpec, widthPx = DEFAULT_WIDTH_PX
       const eff: RenderKind = kind === 'combo' ? (s.kind ?? 'line') : kind === 'sparkline' ? 'line' : kind;
       if (eff === 'bar') bi.push(idx);
       const sc = yAt(s.yAxisId);
+      const safe = (v: number): number | null => {
+        const y = sc(v);
+        return isFin(y) ? y : null;
+      };
       const mapY = (arr: ReadonlyArray<number | null | undefined>): Array<number | null> =>
-        xi.map((i) => {
-          const v = arr[i];
-          const y = isFin(v) ? sc(v) : NaN;
-          return Number.isFinite(y) ? y : null;
-        });
-      const rawZ = sc(0);
+        xi.map((i) => (isFin(arr[i]) ? safe(arr[i] as number) : null));
+      const stY = (v: number): number => safe(v) ?? 100;
       const st = stacked[idx];
       return {
         s,
         eff,
         c: seriesColor(idx, s.color ?? (vis.length === 1 ? spec.baseColor : undefined)),
         ys: mapY(s.y),
-        z: Number.isFinite(rawZ) ? clamp(rawZ, 0, 100) : 100,
-        y0: st ? st.y0.map(sc) : undefined,
-        y1: st ? st.y1.map(sc) : undefined,
+        z: clamp(stY(0), 0, 100),
+        y0: st?.y0.map(stY),
+        y1: st?.y1.map(stY),
         cy: s.comparison ? mapY(s.comparison) : undefined
       };
     });
 
     const k = Math.max(1, bi.length);
-    if (band) {
-      bw = Math.max(0.5, band.bandwidth / k);
-    } else {
-      let step = 100 / Math.max(1, xc.length);
-      for (let i = 1; i < xc.length; i++) {
-        const d = Math.abs(xc[i] - xc[i - 1]);
-        if (d > 0 && d < step) step = d;
-      }
-      bw = Math.max(0.5, (step * 0.72) / k);
-    }
+    bw = Math.max(0.5, (band ? band.bandwidth : Math.min(100 / Math.max(1, xc.length), minGap(xc)) * 0.72) / k);
 
-    const inV = (spec.annotations ?? []).filter((a) => {
-      if (a.kind !== 'vertical') return false;
-      const x = xOf(a.x);
-      return x >= 0 && x <= 100;
-    });
-    vl = assignAnnotationLanes(inV, (v) => (xOf(v) / 100) * widthPx, widthPx);
+    vl = assignAnnotationLanes(
+      (spec.annotations ?? []).filter((a) => {
+        if (a.kind !== 'vertical') return false;
+        const x = xOf(a.x);
+        return x >= 0 && x <= 100;
+      }),
+      (v) => (xOf(v) / 100) * widthPx,
+      widthPx
+    );
     for (const v of vl) v.color = safeColor(v.color, STATUS_COLORS.unknown);
   }
 

@@ -303,6 +303,8 @@
           <RangeSlider
             data={liveData}
             bind:zoomRange={liveZoom}
+            step={1}
+            showReset={false}
             formatX={(v) => `Batch ${Math.round(Number(v))}`}
             ariaLabel="Settlement stream zoom range slider"
           />

@@ -1,3 +1,4 @@
+import { isFin } from './num.js';
 import type { AxisTickSpec } from './types.js';
 
 const formatCache = new Map<string, Intl.DateTimeFormat>();
@@ -12,21 +13,21 @@ const TIME_STEPS = [
 ];
 
 const D2 = '2-digit' as const;
+const YR = 'numeric' as const;
 const HM: Intl.DateTimeFormatOptions = { hour: D2, minute: D2, hourCycle: 'h23' };
 const FMT_OPTS: ReadonlyArray<Intl.DateTimeFormatOptions> = [
   { ...HM, second: D2 },
   HM,
-  { month: 'short', day: 'numeric' },
-  { month: 'short', year: 'numeric' },
-  { year: 'numeric' }
+  { month: 'short', day: YR },
+  { month: 'short', year: YR },
+  { year: YR }
 ];
 
-const normRange = (a: number, b: number): [number, number] | null =>
-  Number.isFinite(a - b) ? (a < b ? [a, b] : [b, a]) : null;
+const normRange = (a: number, b: number): [number, number] | null => (isFin(a - b) ? (a < b ? [a, b] : [b, a]) : null);
 
 const resolveTarget = (count: number, w?: number): number => {
-  const t = Math.max(2, Math.round(Number.isFinite(count) ? count : 5));
-  return w !== undefined && Number.isFinite(w) ? Math.min(t, Math.max(2, Math.floor(w / 72))) : t;
+  const t = Math.max(2, Math.round(isFin(count) ? count : 5));
+  return isFin(w) ? Math.min(t, Math.max(2, Math.floor(w / 72))) : t;
 };
 
 const prec = (s: number): number => 10 ** Math.max(0, -Math.floor(Math.log10(s)) + 2);
@@ -51,22 +52,45 @@ function stepDown(raw: number, factors: readonly number[], gen: (step: number) =
 
 const stepMs = (s: number): number => (s > 0 ? s * 1000 : -s * 30 * DAY);
 
-function collectTime(lo: number, hi: number, s: number): number[] {
-  const out: number[] = [];
-  if (s < 0) {
-    const d = new Date(lo);
-    const step = -s;
-    let m = Math.floor((d.getUTCFullYear() * 12 + d.getUTCMonth()) / step) * step;
-    for (let t = Date.UTC(1970, m - 23640, 1); t <= hi; ) {
-      if (t >= lo) out.push(t);
-      m += step;
-      t = Date.UTC(1970, m - 23640, 1);
-    }
-    return out;
+const getFmt = (k: string, loc: string, o: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
+  let f = formatCache.get(k);
+  if (!f) {
+    f = new Intl.DateTimeFormat(loc, o);
+    formatCache.set(k, f);
   }
-  const ms = s * 1000;
-  const off = s === 604800 ? 4 * DAY : 0;
-  for (let t = Math.ceil((lo - off) / ms) * ms + off; t <= hi; t += ms) out.push(t);
+  return f;
+};
+
+const tzOff = (ms: number, tz: string): number => {
+  const s = Math.floor(ms / 1e3) * 1e3;
+  const f = getFmt(`z|${tz}`, 'en-US', { ...FMT_OPTS[0], year: YR, month: D2, day: D2, timeZone: tz });
+  return Date.parse(`${f.format(s)} GMT`) - s;
+};
+
+function collectTime(lo: number, hi: number, s: number, tz: string): number[] {
+  const off = (x: number): number => (tz === 'UTC' ? 0 : tzOff(x, tz));
+  const o0 = off(lo);
+  const o1 = off(hi);
+  const a = lo + Math.min(o0, o1);
+  const b = hi + Math.max(o0, o1);
+  const out: number[] = [];
+  const add = (w: number): void => {
+    const t = w - off(w - off(w));
+    if (t >= lo && t <= hi && out[out.length - 1] !== t) out.push(t);
+  };
+  if (s < 0) {
+    const d = new Date(a);
+    let m = Math.floor((d.getUTCFullYear() * 12 + d.getUTCMonth()) / -s) * -s;
+    for (; ; m -= s) {
+      const t = Date.UTC(1970, m - 23640, 1);
+      if (t > b) break;
+      if (t >= a) add(t);
+    }
+  } else {
+    const ms = s * 1e3;
+    const base = s === 604800 ? 4 * DAY : 0;
+    for (let t = Math.ceil((a - base) / ms) * ms + base; t <= b; t += ms) add(t);
+  }
   return out;
 }
 
@@ -95,7 +119,7 @@ export function logTicks(min: number, max: number, maxCount = 6): number[] {
   if (!r || r[0] <= 0) return [];
   const [lo, hi] = r;
   if (lo === hi) return [lo];
-  const lim = Number.isFinite(maxCount) ? Math.max(2, Math.round(maxCount)) : 6;
+  const lim = isFin(maxCount) ? Math.max(2, Math.round(maxCount)) : 6;
   const e0 = Math.floor(Math.log10(lo));
   const e1 = Math.ceil(Math.log10(hi));
   const pick = (ms: number[]): number[] => {
@@ -118,7 +142,7 @@ export function logTicks(min: number, max: number, maxCount = 6): number[] {
   return s125.length >= 2 ? stride(s125) : niceTicks(lo, hi, lim);
 }
 
-export function timeTicks(minMs: number, maxMs: number, count = 5, axisWidthPx?: number): number[] {
+export function timeTicks(minMs: number, maxMs: number, count = 5, axisWidthPx?: number, timeZone = 'UTC'): number[] {
   const r = normRange(minMs, maxMs);
   if (!r) return [];
   const [lo, hi] = r;
@@ -130,7 +154,7 @@ export function timeTicks(minMs: number, maxMs: number, count = 5, axisWidthPx?:
   const raw = span / (target - 1);
   if (raw > YEAR) {
     const yr = stepDown(raw / (365.25 * DAY), [1, 2, 5, 10], (y) =>
-      y >= 1 ? collectTime(lo, hi, -Math.round(y) * 12) : []
+      y >= 1 ? collectTime(lo, hi, -Math.round(y) * 12, timeZone) : []
     );
     if (yr.length >= 2) return yr;
   }
@@ -140,7 +164,7 @@ export function timeTicks(minMs: number, maxMs: number, count = 5, axisWidthPx?:
   else if (idx > 0 && raw / stepMs(TIME_STEPS[idx - 1]) < stepMs(TIME_STEPS[idx]) / raw) idx--;
 
   for (let i = idx; i >= 0; i--) {
-    const ticks = collectTime(lo, hi, TIME_STEPS[i]);
+    const ticks = collectTime(lo, hi, TIME_STEPS[i], timeZone);
     if (ticks.length >= 2) return ticks;
   }
   return niceTicks(lo, hi, target);
@@ -149,13 +173,7 @@ export function timeTicks(minMs: number, maxMs: number, count = 5, axisWidthPx?:
 export function formatUtcTick(ms: number, spanMs: number, locale = 'en-US', timeZone = 'UTC'): string {
   const s = Math.abs(spanMs);
   const b = s < 6e4 ? 0 : s < DAY ? 1 : s < 60 * DAY ? 2 : s < 2 * YEAR ? 3 : 4;
-  const key = `${locale}|${timeZone}|${b}`;
-  let fmt = formatCache.get(key);
-  if (!fmt) {
-    fmt = new Intl.DateTimeFormat(locale, { ...FMT_OPTS[b], timeZone });
-    formatCache.set(key, fmt);
-  }
-  return fmt.format(ms);
+  return getFmt(`${locale}|${timeZone}|${b}`, locale, { ...FMT_OPTS[b], timeZone }).format(ms);
 }
 
 export function resolveAxisTicks(ticks: ReadonlyArray<number | AxisTickSpec> | undefined): AxisTickSpec[] | null {
@@ -163,7 +181,7 @@ export function resolveAxisTicks(ticks: ReadonlyArray<number | AxisTickSpec> | u
   const out: AxisTickSpec[] = [];
   for (const t of ticks) {
     const spec = typeof t === 'number' ? { value: t } : t;
-    if (Number.isFinite(spec.value)) out.push(spec);
+    if (isFin(spec.value)) out.push(spec);
   }
   return out.length ? out : null;
 }

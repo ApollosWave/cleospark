@@ -44,7 +44,7 @@ export function computeCohortSummary(rows: ReadonlyArray<CohortRow>): CohortSumm
 }
 
 export function cohortCellColors(value: number | null, max = 100): CohortCellStyle {
-  if (!isFiniteCohortNum(value) || max <= 0) return { background: '', color: '', ratio: 0 };
+  if (!isFiniteCohortNum(value) || !isFiniteCohortNum(max) || max <= 0) return { background: '', color: '', ratio: 0 };
   const ratio = value < 0 ? 0 : value > max ? 1 : value / max;
   return {
     background: `rgba(14,132,196,${+(0.08 + ratio * 0.84).toFixed(3)})`,

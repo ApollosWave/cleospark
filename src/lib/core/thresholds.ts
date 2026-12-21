@@ -1,4 +1,4 @@
-import { clamp } from './num.js';
+import { clamp, isFin } from './num.js';
 import type { NumericScale } from './scales.js';
 import type { SeriesSpec, ThresholdSpec } from './types.js';
 
@@ -49,7 +49,7 @@ export function thresholdGradientStops(
 
   const cuts = new Set([0, 100]);
   for (const t of yTh) {
-    if (Number.isFinite(t.value)) {
+    if (isFin(t.value)) {
       cuts.add(clamp(Math.round(((yScale(t.value) - rMin) / rSpan) * 100 * 1000) / 1000, 0, 100));
     }
   }

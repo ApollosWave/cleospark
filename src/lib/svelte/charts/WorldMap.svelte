@@ -71,7 +71,13 @@
   {#if layout.regions.length === 0 || (empty !== undefined && layout.activeCount === 0)}
     <EmptyState {empty} fallback="No map regions" class="cs-map-empty" />
   {:else}
-    <svg class="cs-map" viewBox={layout.viewBox} role="img" aria-label={ariaLabel} onpointerleave={() => hover.clear()}>
+    <svg
+      class="cs-map"
+      viewBox={layout.viewBox}
+      role="group"
+      aria-label={ariaLabel}
+      onpointerleave={() => hover.clear()}
+    >
       {#each layout.regions as region (region.code)}
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <path

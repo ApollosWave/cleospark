@@ -274,4 +274,30 @@ describe('LineageGraph Svelte component interactions and portaled tooltip', () =
     expect(host.querySelector('.custom-empty')?.textContent).toBe('Empty DAG');
     unmount(emptyHandle);
   });
+
+  // Failure mode: global window Escape handler on LineageGraph clears selections on sibling instances when pressing Escape elsewhere.
+  it('scopes Escape dismissal so pressing Escape inside another LineageGraph leaves sibling lock intact', () => {
+    const hostA = document.body.appendChild(document.createElement('div'));
+    const hostB = document.body.appendChild(document.createElement('div'));
+    const handleA = mount(LineageGraph, { target: hostA, props: { data: pipelineData } });
+    const handleB = mount(LineageGraph, { target: hostB, props: { data: pipelineData } });
+    flushSync();
+    try {
+      const cardA = hostA.querySelector<HTMLButtonElement>('button[data-node-id="bld-linux"]')!;
+      const cardB = hostB.querySelector<HTMLButtonElement>('button[data-node-id="src-main"]')!;
+      cardA.click();
+      cardB.click();
+      flushSync();
+      expect(cardA.classList.contains('is-selected')).toBe(true);
+      expect(cardB.classList.contains('is-selected')).toBe(true);
+
+      cardB.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      flushSync();
+      expect(cardB.classList.contains('is-selected')).toBe(false);
+      expect(cardA.classList.contains('is-selected')).toBe(true);
+    } finally {
+      unmount(handleA);
+      unmount(handleB);
+    }
+  });
 });

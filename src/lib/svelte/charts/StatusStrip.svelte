@@ -64,7 +64,7 @@
   <EmptyState {empty} class="cs-root cs-status-empty {className}" />
 {:else}
   <div class="cs-root cs-status-wrap {className}">
-    <div class="cs-status-strip" role="img" aria-label={ariaLabel} style="height: {height}px; gap: {gap}px">
+    <div class="cs-status-strip" role="group" aria-label={ariaLabel} style="height: {height}px; gap: {gap}px">
       {#each blocks as block, idx (block.id ?? idx)}
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <span

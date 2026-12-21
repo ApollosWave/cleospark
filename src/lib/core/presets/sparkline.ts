@@ -1,3 +1,4 @@
+import { safeColor } from '../escape.js';
 import { fmtCoord } from '../num.js';
 import { bisectNearestX } from '../quadtree.js';
 import { toEpochMs } from '../scales.js';
@@ -174,9 +175,9 @@ export interface SparkBarGeometry {
 function resolveBandColor(val: number, bands?: ReadonlyArray<SparkBarThreshold>): string | undefined {
   if (!bands || bands.length === 0) return undefined;
   for (const band of bands) {
-    if (val <= band.value) return band.color;
+    if (val <= band.value) return safeColor(band.color, '') || undefined;
   }
-  return bands[bands.length - 1].color;
+  return safeColor(bands[bands.length - 1].color, '') || undefined;
 }
 
 export function computeSparkBars(opts: {

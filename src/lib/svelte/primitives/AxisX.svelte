@@ -38,7 +38,8 @@
         ctx.xDomain[1],
         tickCount ?? ctx.xAxis?.tickCount ?? 6,
         ctx.plotWidth,
-        ctx.xNums
+        ctx.xNums,
+        ctx.xAxis?.timeZone ?? ctx.timeZone
       )
   );
   const fmt = $derived(
@@ -52,6 +53,7 @@
             ? String(ctx.data.x[Math.round(Number(v))] ?? '')
             : formatAxisTick(Number(v)))
   );
+  const axisLabel = $derived(label ?? ctx.xAxis?.label);
 </script>
 
 <div class="cs-axis-x {className}" aria-hidden="true">
@@ -67,13 +69,13 @@
       {/if}
     </span>
   {/each}
-  {#if label ?? ctx.xAxis?.label}
-    <span class="cs-axis-label-x">{label ?? ctx.xAxis?.label}</span>
+  {#if axisLabel}
+    <span class="cs-axis-label-x">{axisLabel}</span>
   {/if}
 </div>
 
 <style>
-  .cs-axis-x {
+  :global(.cs-axis-x) {
     position: absolute;
     left: 0;
     right: 0;
@@ -81,35 +83,32 @@
     border-top: 1px solid var(--cs-axis, #94a3b8);
     pointer-events: none;
     font-variant-numeric: tabular-nums;
-  }
-
-  .cs-tick-x {
-    position: absolute;
-    top: 4px;
-    transform: translateX(-50%);
-    font-size: 11px;
-    color: var(--cs-text-muted, #64748b);
-    white-space: nowrap;
-  }
-
-  .cs-tick-x.is-ang-neg {
-    transform-origin: 100% 0;
-    transform: translateX(-100%) rotate(var(--cs-ta));
-    text-align: right;
-  }
-
-  .cs-tick-x.is-ang-pos {
-    transform-origin: 0 0;
-    transform: translateX(0) rotate(var(--cs-ta));
-    text-align: left;
-  }
-
-  .cs-axis-label-x {
-    position: absolute;
-    left: 50%;
-    top: 18px;
-    transform: translateX(-50%);
-    font-size: 11px;
-    color: var(--cs-text-muted, #64748b);
+    :global {
+      .cs-tick-x,
+      .cs-axis-label-x {
+        position: absolute;
+        transform: translateX(-50%);
+        font-size: 11px;
+        color: var(--cs-text-muted, #64748b);
+      }
+      .cs-tick-x {
+        top: 4px;
+        white-space: nowrap;
+      }
+      .cs-tick-x.is-ang-neg {
+        transform-origin: 100% 0;
+        transform: translateX(-100%) rotate(var(--cs-ta));
+        text-align: right;
+      }
+      .cs-tick-x.is-ang-pos {
+        transform-origin: 0 0;
+        transform: translateX(0) rotate(var(--cs-ta));
+        text-align: left;
+      }
+      .cs-axis-label-x {
+        left: 50%;
+        top: 18px;
+      }
+    }
   }
 </style>

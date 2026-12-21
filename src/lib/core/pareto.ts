@@ -246,7 +246,7 @@ export function computeScatterLayout(
     xPct: clamp(xSc(point.x), 0, 100),
     yPct: clamp(ySc(point.y), 0, 100),
     color: colorFor(point),
-    radius: point.radius ?? 4.5,
+    radius: Number.isFinite(point.radius) && (point.radius as number) > 0 ? (point.radius as number) : 4.5,
     isPareto: paretoIds.has(point.id),
     showDefaultLabel: false,
     labelPos: 'br'

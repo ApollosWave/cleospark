@@ -19,7 +19,7 @@ function collectRuns(xs: ReadonlyArray<number>, ys: ReadonlyArray<number | null 
   for (let i = 0; i < n; i++) {
     const x = xs[i];
     const y = ys[i];
-    if (Number.isFinite(x) && isFin(y)) {
+    if (isFin(x) && isFin(y)) {
       cur.push([x, y, i]);
     } else if (!bridge && cur.length) {
       runs.push(cur);
@@ -72,22 +72,20 @@ function monotoneTangents(pts: ReadonlyArray<Pt>): number[] {
 
 function curveCmds(pts: ReadonlyArray<Pt>, curve: CurveType): string {
   if (pts.length < 2) return '';
+  let out = '';
   if (curve === 'monotone' && pts.length > 2) {
     const tg = monotoneTangents(pts);
-    return pts
-      .slice(0, -1)
-      .map((p, i) => {
-        const q = pts[i + 1];
-        const d = (q[0] - p[0]) / 3;
-        return (
-          `C ${fmt(p[0] + d)} ${fmt(p[1] + tg[i] * d)} ` +
-          `${fmt(q[0] - d)} ${fmt(q[1] - tg[i + 1] * d)} ${fmt(q[0])} ${fmt(q[1])}`
-        );
-      })
-      .join(' ');
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p = pts[i];
+      const q = pts[i + 1];
+      const d = (q[0] - p[0]) / 3;
+      out +=
+        ` C ${fmt(p[0] + d)} ${fmt(p[1] + tg[i] * d)}` +
+        ` ${fmt(q[0] - d)} ${fmt(q[1] - tg[i + 1] * d)} ${fmt(q[0])} ${fmt(q[1])}`;
+    }
+    return out.slice(1);
   }
   const src = expandStep(pts, curve);
-  let out = '';
   for (let i = 1; i < src.length; i++) out += ` L ${fmt(src[i][0])} ${fmt(src[i][1])}`;
   return out.slice(1);
 }
@@ -117,19 +115,10 @@ function splitAtZero(pts: ReadonlyArray<Pt>, z: number, pos: boolean): Pt[][] {
     const b = pts[i + 1];
     const aIn = pos ? a[1] < z : a[1] > z;
     const bIn = pos ? b[1] < z : b[1] > z;
-    if (aIn && bIn) {
-      push(a);
-      push(b);
-    } else if (aIn) {
-      push(a);
-      push(cross(a, b));
-      flush();
-    } else if (bIn) {
-      push(cross(a, b));
-      push(b);
-    } else if (a[1] === z && b[1] === z) {
-      flush();
-    }
+    if (aIn) push(a);
+    if (aIn !== bIn) push(cross(a, b));
+    if (bIn) push(b);
+    else if (aIn || (a[1] === z && b[1] === z)) flush();
   }
   flush();
   return runs;
@@ -192,7 +181,7 @@ export function buildScatterPath(xs: ReadonlyArray<number>, ys: ReadonlyArray<nu
   for (let i = 0; i < n; i++) {
     const x = xs[i];
     const y = ys[i];
-    if (Number.isFinite(x) && isFin(y)) {
+    if (isFin(x) && isFin(y)) {
       out.push(`M ${fmtCoord(x, 4)} ${fmtCoord(y, 4)} A0 0 0 0 1 ${fmtCoord(x + 1e-4, 4)} ${fmtCoord(y + 1e-4, 4)}`);
     }
   }

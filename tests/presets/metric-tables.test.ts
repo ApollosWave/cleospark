@@ -178,5 +178,19 @@ describe('PhaseBreakdown stacked phases, savings delta, and axis ticks', () => {
 
     const empty = mountComp(PhaseBreakdown, { phases: [], empty: 'No phases' });
     expect(empty.textContent).toContain('No phases');
+
+    // Zero delta must not render with a leading minus sign, and tiny totals must not crash on duplicate tick keys.
+    const zeroDelta = mountComp(PhaseBreakdown, {
+      phases: [{ id: 'a', label: 'Total', value: 1.0 }],
+      afterValue: 1.0,
+      unit: 's'
+    });
+    expect(zeroDelta.querySelector('.cs-phase-badge')?.textContent?.trim()).toBe('0.00 s');
+
+    const tiny = mountComp(PhaseBreakdown, {
+      phases: [{ id: 'tiny', label: 'Tiny', value: 0.001 }],
+      unit: 's'
+    });
+    expect(tiny.querySelectorAll('.cs-phase-tick').length).toBeGreaterThanOrEqual(2);
   });
 });

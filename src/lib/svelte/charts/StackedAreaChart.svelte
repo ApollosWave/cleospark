@@ -106,8 +106,12 @@
       const yS = ctx.getYScale(s.yAxisId);
       const col = seriesStroke(ctx, s);
       const curve = p.curve ?? s.curve ?? 'monotone';
-      const topYs = l.y1.map(yS);
-      const d = buildAreaPath(xs, topYs, l.y0.map(yS), { curve });
+      const safeY = (v: number) => {
+        const y = yS(v);
+        return Number.isFinite(y) ? y : 100;
+      };
+      const topYs = l.y1.map(safeY);
+      const d = buildAreaPath(xs, topYs, l.y0.map(safeY), { curve });
       const topLine = buildLinePath(xs, topYs, { curve });
       if (d) paths.push({ key: `${s.id}-a`, cls: 'cs-stacked-area', d, fill: col, fillOp: s.fillOpacity ?? opD });
       if (topLine) {

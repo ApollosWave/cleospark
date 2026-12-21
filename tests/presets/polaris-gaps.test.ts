@@ -1,17 +1,21 @@
 // @vitest-environment happy-dom
 import { flushSync, mount, unmount } from 'svelte';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { computeFunnelStages } from '../../src/lib/core/presets/funnel.js';
 import { computeSparkBars } from '../../src/lib/core/presets/sparkline.js';
 import { resolveYDomain } from '../../src/lib/core/scales.js';
 import ChartSkeleton, { type SkeletonKind } from '../../src/lib/svelte/ChartSkeleton.svelte';
 import MetricHeader from '../../src/lib/svelte/MetricHeader.svelte';
+import RangeSlider from '../../src/lib/svelte/RangeSlider.svelte';
 import TrendIndicator from '../../src/lib/svelte/TrendIndicator.svelte';
 import FunnelChart from '../../src/lib/svelte/charts/FunnelChart.svelte';
 import LineChart from '../../src/lib/svelte/charts/LineChart.svelte';
+import ScatterChart from '../../src/lib/svelte/charts/ScatterChart.svelte';
 import SparkBar from '../../src/lib/svelte/charts/SparkBar.svelte';
 import SparkFunnel from '../../src/lib/svelte/charts/SparkFunnel.svelte';
+import Sparkline from '../../src/lib/svelte/charts/Sparkline.svelte';
+import { reactive } from '../helpers/reactive.svelte.js';
 
 const cleanups: Array<() => void> = [];
 
@@ -145,5 +149,109 @@ describe('TrendIndicator, MetricHeader invertDelta, and ChartSkeleton', () => {
       expect(el?.getAttribute('aria-busy')).toBe('true');
       expect(host.querySelector('svg')).toBeNull();
     }
+  });
+});
+
+describe('RangeSlider, ScatterChart, and Sparkline Batch 2 interaction regressions', () => {
+  // Failure mode: RangeSlider displays raw epoch ms on time axes or leaks window drag listeners when unmounted mid-drag.
+  it('formats time bounds with formatUtcTick and removes active window drag listeners on unmount', () => {
+    const onZoomChange = vi.fn();
+    const host = document.body.appendChild(document.createElement('div'));
+    const handle = mount(RangeSlider, {
+      target: host,
+      props: {
+        data: {
+          x: ['2026-01-01T00:00:00Z', '2026-01-10T00:00:00Z'],
+          series: [{ id: 's', y: [10, 20] }]
+        },
+        onZoomChange
+      }
+    });
+    flushSync();
+
+    const text = host.textContent ?? '';
+    expect(text).toContain('Jan 1');
+    expect(text).not.toMatch(/1767\d{9}/);
+
+    const track = host.querySelector<HTMLElement>('.cs-rs-track')!;
+    vi.spyOn(track, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 44,
+      right: 200,
+      bottom: 44,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    } as DOMRect);
+    track.dispatchEvent(new PointerEvent('pointerdown', { button: 0, clientX: 20, bubbles: true }));
+    unmount(handle);
+
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX: 160 }));
+    expect(onZoomChange).not.toHaveBeenCalled();
+  });
+
+  // Failure mode: ScatterChart Space scrolls page, keyboard focus shows no tooltip, or removed hovered point leaves stale tooltip.
+  it('prevents Space scroll, opens tooltip on focus/closes on blur, and clears tooltip when point is removed', () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const pts = [
+      { id: 'p1', label: 'Alpha', x: 10, y: 20, group: 'A' },
+      { id: 'p2', label: 'Beta', x: 30, y: 40, group: 'B' }
+    ];
+    const props = reactive({ points: pts });
+    const handle = mount(ScatterChart, { target: host, props });
+    flushSync();
+    cleanups.push(() => unmount(handle));
+
+    const pt1 = host.querySelector<SVGCircleElement>('circle[data-id="p1"]')!;
+    const spaceEv = new KeyboardEvent('keydown', { key: ' ', cancelable: true, bubbles: true });
+    pt1.dispatchEvent(spaceEv);
+    expect(spaceEv.defaultPrevented).toBe(true);
+
+    pt1.dispatchEvent(new FocusEvent('focus'));
+    flushSync();
+    expect(document.body.querySelector('[role="tooltip"]')?.textContent).toContain('Alpha');
+
+    pt1.dispatchEvent(new FocusEvent('blur'));
+    flushSync();
+    expect(document.body.querySelector('[role="tooltip"]')).toBeNull();
+
+    pt1.dispatchEvent(new PointerEvent('pointerenter', { clientX: 50, clientY: 50 }));
+    flushSync();
+    expect(document.body.querySelector('[role="tooltip"]')?.textContent).toContain('Alpha');
+
+    props.points = [pts[1]];
+    flushSync();
+    expect(document.body.querySelector('[role="tooltip"]')).toBeNull();
+  });
+
+  // Failure mode: shrinking Sparkline values while hovered leaves hoverIdx out of bounds, emitting NaN% styles.
+  it('emits zero NaN% hover styles when Sparkline values shrink during hover', () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const props = reactive({ values: [10, 20, 30, 40, 50], width: 100, height: 24 });
+    const handle = mount(Sparkline, { target: host, props });
+    flushSync();
+    cleanups.push(() => unmount(handle));
+
+    const stage = host.querySelector<HTMLElement>('.cs-spark-stage')!;
+    vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 100,
+      height: 24,
+      right: 100,
+      bottom: 24,
+      x: 0,
+      y: 0,
+      toJSON: () => ({})
+    } as DOMRect);
+    stage.dispatchEvent(new PointerEvent('pointermove', { clientX: 98, bubbles: true }));
+    flushSync();
+    expect(host.querySelector('.cs-spark-hover-dot')).not.toBeNull();
+
+    props.values = [10, 20];
+    flushSync();
+    expect(host.innerHTML).not.toContain('NaN');
   });
 });

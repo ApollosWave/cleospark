@@ -166,7 +166,7 @@
       viewBox="0 0 {layout.width} {layout.height}"
       width={layout.width}
       height={layout.height}
-      role="img"
+      role="group"
       aria-label={ariaLabel}
     >
       <g class="cs-sankey-links">

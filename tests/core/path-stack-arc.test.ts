@@ -262,4 +262,21 @@ describe('cartesian domain, per-axis formatting, and render XSS boundary', () =>
       await server.close();
     }
   });
+
+  // Failure mode: binValues counts out-of-range points when min===max, and semiGaugeArc/ringArc leak NaN into SVG paths on non-finite input.
+  it('counts only exact matches when binValues min===max and guards non-finite gauge arc inputs', () => {
+    expect(binValues([1, 5, 5, 10], { min: 5, max: 5 })).toEqual([{ from: 5, to: 5, count: 2 }]);
+    expect(binValues([1, 2, 3], { min: 5, max: 5 })).toEqual([{ from: 5, to: 5, count: 0 }]);
+
+    for (const res of [
+      semiGaugeArc(Number.NaN, 0, 100, 40),
+      semiGaugeArc(50, Number.NaN, 100, 40),
+      ringArc(Number.NaN, 100, 40),
+      ringArc(50, Number.NaN, 40)
+    ]) {
+      expect(res.ratio).toBe(0);
+      expect(res.fill).toBe('');
+      expect(res.track).not.toContain('NaN');
+    }
+  });
 });

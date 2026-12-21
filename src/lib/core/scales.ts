@@ -54,13 +54,13 @@ export const createLinearScale = (
   domain: readonly [number, number],
   range: readonly [number, number],
   opts?: { clamp?: boolean }
-): NumericScale => makeNumeric(domain, range, Boolean(opts && opts.clamp), false);
+): NumericScale => makeNumeric(domain, range, Boolean(opts?.clamp), false);
 
 export const createLogScale = (
   domain: readonly [number, number],
   range: readonly [number, number],
   opts?: { clamp?: boolean }
-): NumericScale => makeNumeric(domain, range, Boolean(opts && opts.clamp), true);
+): NumericScale => makeNumeric(domain, range, Boolean(opts?.clamp), true);
 
 export const createTimeScale = createLinearScale;
 
@@ -69,7 +69,9 @@ export const createScale = (
   domain: readonly [number, number],
   range: readonly [number, number],
   opts?: { clamp?: boolean }
-): NumericScale => makeNumeric(domain, range, Boolean(opts && opts.clamp), type === 'log');
+): NumericScale => makeNumeric(domain, range, Boolean(opts?.clamp), type === 'log');
+
+const DATE_RE = /\d{4}[-/]\d|^[a-z]+ \d+,? \d{4}|^\d+ [a-z]+ \d{4}/i;
 
 export function inferXScaleType(values: ReadonlyArray<XDatum>, explicit?: ScaleType): ScaleType {
   if (explicit) return explicit;
@@ -77,9 +79,9 @@ export function inferXScaleType(values: ReadonlyArray<XDatum>, explicit?: ScaleT
   return x0 instanceof Date
     ? 'time'
     : typeof x0 === 'string'
-      ? Number.isNaN(Date.parse(x0))
-        ? 'band'
-        : 'time'
+      ? values.every((v) => typeof v === 'string' && DATE_RE.test(v) && isFin(toEpochMs(v)))
+        ? 'time'
+        : 'band'
       : 'linear';
 }
 
@@ -121,10 +123,12 @@ export function resolveYDomain(
   cfg?: AxisConfig,
   opts?: ResolveYDomainOpts
 ): readonly [number, number] {
-  const { min, max, softMin, softMax, scale, id } = cfg ?? {};
+  const { scale, id } = cfg ?? {};
   const { stacked, stackMode, includeZero, pad = 0, defaultAxisId = 'default' } = opts ?? {};
-  if (stacked && stackMode === 'percent') return [min ?? 0, max ?? 100];
   const isLog = scale === 'log';
+  const ok = (v?: number) => (isLog && (v ?? 1) <= 0 ? undefined : v);
+  const [min, max, softMin, softMax] = [ok(cfg?.min), ok(cfg?.max), ok(cfg?.softMin), ok(cfg?.softMax)];
+  if (stacked && stackMode === 'percent') return [min ?? (isLog ? 1 : 0), max ?? 100];
   const active = series.filter((s) => s.visible !== false && (id === undefined || (s.yAxisId ?? defaultAxisId) === id));
 
   let lo = Infinity;
@@ -142,28 +146,30 @@ export function resolveYDomain(
       let any = false;
       for (const s of active) {
         const v = s.y[idx];
-        if (!isFin(v)) continue;
+        if (!isFin(v) || (isLog && v <= 0)) continue;
         any = true;
-        if (v >= 0) pos += v;
-        else neg += v;
+        if (v >= 0) {
+          pos += v;
+          if (isLog) scan(v);
+        } else neg += v;
       }
       if (any) {
-        if (neg < lo) lo = neg;
-        if (pos > hi) hi = pos;
+        scan(neg);
+        scan(pos);
       }
     }
   } else {
     for (const s of active) {
       for (const idx of xIndices) {
         scan(s.y[idx]);
-        if (s.comparison) scan(s.comparison[idx]);
-        if (s.bandLower) scan(s.bandLower[idx]);
-        if (s.bandUpper) scan(s.bandUpper[idx]);
+        scan(s.comparison?.[idx]);
+        scan(s.bandLower?.[idx]);
+        scan(s.bandUpper?.[idx]);
       }
     }
   }
 
-  if (!Number.isFinite(lo - hi)) return [min ?? (isLog ? 1 : 0), max ?? (isLog ? 10 : 1)];
+  if (!isFin(lo - hi)) return [min ?? (isLog ? 1 : 0), max ?? (isLog ? 10 : 1)];
   if (includeZero && !isLog) {
     lo = Math.min(lo, 0);
     hi = Math.max(hi, 0);

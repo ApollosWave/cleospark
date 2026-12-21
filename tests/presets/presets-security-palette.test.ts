@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { layoutLineage, LINEAGE_STATUS_COLORS } from '../../src/lib/core/lineage.js';
-import { computeCohortSummary } from '../../src/lib/core/presets/cohort.js';
+import { computeCohortSummary, cohortCellColors } from '../../src/lib/core/presets/cohort.js';
+import { computeScatterLayout } from '../../src/lib/core/pareto.js';
 import {
   normalizeDistribution,
   scaleSegments,
@@ -10,7 +11,12 @@ import {
 } from '../../src/lib/core/presets/distribution.js';
 import { computeRingGauge, computeSemiGauge } from '../../src/lib/core/presets/gauge.js';
 import { layoutWorldMap } from '../../src/lib/core/presets/map.js';
-import { computeSparkline as coreComputeSparkline, snapX as coreSnapX } from '../../src/lib/core/presets/sparkline.js';
+import { computePhaseLayout } from '../../src/lib/core/presets/phase.js';
+import {
+  computeSparkBars,
+  computeSparkline as coreComputeSparkline,
+  snapX as coreSnapX
+} from '../../src/lib/core/presets/sparkline.js';
 import { layoutTrace, TRACE_KIND_COLORS, traceSpanColor } from '../../src/lib/core/presets/trace.js';
 import { layoutSankey } from '../../src/lib/core/sankey.js';
 import { layoutTreemap, resolveBranchColors, TREEMAP_PALETTE } from '../../src/lib/core/treemap.js';
@@ -268,5 +274,32 @@ describe('core sankey, treemap, trace, lineage, cohort, map, and gauge contracts
       ramp: ['url(javascript:1)']
     });
     expect(mapLayout.regions[0].color).not.toContain('url(');
+
+    const phases = computePhaseLayout(
+      [
+        { id: 'dns', label: 'DNS', value: 20, color: 'red;position:fixed' },
+        { id: 'tls', label: 'TLS', value: 30, color: 'url(javascript:1)' }
+      ],
+      {}
+    );
+    for (const r of phases.clean) {
+      expect(r.color ?? '').not.toContain('position:fixed');
+      expect(r.color ?? '').not.toContain('url(');
+    }
+
+    const bars = computeSparkBars({
+      values: [10, 50, 90],
+      width: 120,
+      height: 24,
+      thresholds: [{ value: 40, color: 'red;background:url(evil)' }]
+    });
+    for (const b of bars.bars) expect(b.color ?? '').not.toContain('url(');
+
+    expect(cohortCellColors(50, Number.NaN)).toEqual({ background: '', color: '', ratio: 0 });
+    const scatter = computeScatterLayout([
+      { id: 'neg', label: 'Neg', x: 1, y: 2, radius: -5 },
+      { id: 'nan', label: 'NaN', x: 2, y: 3, radius: Number.NaN }
+    ]);
+    expect(scatter.points.map((p) => p.radius)).toEqual([4.5, 4.5]);
   });
 });

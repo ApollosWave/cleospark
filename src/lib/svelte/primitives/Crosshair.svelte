@@ -37,19 +37,19 @@
 {/if}
 
 <style>
-  .cs-crosshair-v {
+  :global(.cs-crosshair-v),
+  :global(.cs-crosshair-h) {
     position: absolute;
+    pointer-events: none;
+  }
+  :global(.cs-crosshair-v) {
     top: 0;
     bottom: 0;
     border-left: 1px dashed var(--cs-crosshair, #64748b);
-    pointer-events: none;
   }
-
-  .cs-crosshair-h {
-    position: absolute;
+  :global(.cs-crosshair-h) {
     left: 0;
     right: 0;
     border-top: 1px dashed var(--cs-crosshair, #64748b);
-    pointer-events: none;
   }
 </style>

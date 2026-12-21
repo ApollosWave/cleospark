@@ -92,8 +92,8 @@ export function computeChartLayout(
       if (d > 0 && d < step) step = d;
     }
     if (step > 0) {
-      if (p.xAxis?.min === undefined) lo = fullXBounds[0] - step / 2;
-      if (p.xAxis?.max === undefined) hi = fullXBounds[1] + step / 2;
+      lo = p.xAxis?.min ?? fullXBounds[0] - step / 2;
+      hi = p.xAxis?.max ?? fullXBounds[1] + step / 2;
     }
   }
   const xDomain: readonly [number, number] = zoom ?? [lo, hi];
@@ -102,21 +102,28 @@ export function computeChartLayout(
   const isSeriesVisible = (sid: string): boolean =>
     sid in visO ? visO[sid] : p.data.series.find((s) => s.id === sid)?.visible !== false;
   const visibleSeries = p.data.series.filter((s) => isSeriesVisible(s.id));
-  const yIdx = (p.autoScaleY ?? true) ? xIndices : p.data.x.map((_, i) => i);
+  const yIdx = p.autoScaleY === false ? p.data.x.map((_, i) => i) : [...xIndices];
+  if (zoom && p.autoScaleY !== false && xIndices.length) {
+    const f = xIndices[0];
+    const l = xIndices[xIndices.length - 1];
+    if (f > 0 && xNums[f] > xDomain[0]) yIdx.push(f - 1);
+    if (l + 1 < xNums.length && xNums[l] < xDomain[1]) yIdx.push(l + 1);
+  }
   const defAx = p.yAxis?.id ?? ('left' in yAxes ? 'left' : undefined) ?? 'default';
 
-  const yDom = (target: ReadonlyArray<SeriesSpec>, cfg: AxisConfig | undefined): readonly [number, number] => {
-    const act = target.some((s) => s.visible === false)
-      ? target.map((s) => (s.visible === false ? { ...s, visible: true } : s))
-      : target;
-    return resolveYDomain(act, yIdx, cfg, {
-      stacked: p.stacked ?? false,
-      stackMode: p.stackMode ?? 'normal',
-      includeZero: (p.includeZero ?? false) || target.some((s) => s.kind === 'bar' || s.kind === 'area'),
-      pad: p.yPad ?? 0,
-      defaultAxisId: defAx
-    });
-  };
+  const yDom = (target: ReadonlyArray<SeriesSpec>, cfg: AxisConfig | undefined): readonly [number, number] =>
+    resolveYDomain(
+      target.map((s) => (s.visible === false ? { ...s, visible: true } : s)),
+      yIdx,
+      cfg,
+      {
+        stacked: p.stacked,
+        stackMode: p.stackMode,
+        includeZero: p.includeZero || target.some((s) => s.kind === 'bar' || s.kind === 'area'),
+        pad: p.yPad,
+        defaultAxisId: defAx
+      }
+    );
 
   const fullP = p.data.series.filter((s) => !s.yAxisId || !(s.yAxisId in yAxes));
   const visP = visibleSeries.filter((s) => !s.yAxisId || !(s.yAxisId in yAxes));
@@ -136,8 +143,8 @@ export function computeChartLayout(
   }
 
   return {
+    ...p,
     id,
-    data: p.data,
     width,
     height,
     padding,
@@ -146,8 +153,6 @@ export function computeChartLayout(
     xDomain,
     yDomain,
     xScaleType,
-    xAxis: p.xAxis,
-    yAxis: p.yAxis,
     yAxes,
     xScale,
     yScale,
@@ -156,24 +161,20 @@ export function computeChartLayout(
     fullXBounds,
     zoomRange: zoom,
     hoverMode: p.hoverMode ?? 'slice',
-    sync: p.sync,
     visibleSeries,
     timeZone: p.timeZone ?? 'UTC',
     locale: p.locale ?? 'en-US',
     baseColor: p.baseColor ?? 'var(--cs-series-1, #13acf0)',
-    formatX: p.formatX,
-    formatY: p.formatY,
-    formatTooltipValue: p.formatTooltipValue,
     getYScale: (k?: string) => (k && scales[k]) || yScale,
     isAxisDimmed: (k?: string) =>
       k && k in dimmed
         ? dimmed[k]
         : fullP.length > 0
-          ? visP.length === 0
-          : p.data.series.length > 0 && visibleSeries.length === 0,
+          ? !visP.length
+          : p.data.series.length > 0 && !visibleSeries.length,
     seriesIndexOf: (s: SeriesSpec) => Math.max(0, p.data.series.indexOf(s)),
     isSeriesVisible
-  };
+  } as ChartLayout;
 }
 
 export function findLayoutXIndex(l: ChartLayout, x: XDatum, tol?: number): number | null {
@@ -212,17 +213,10 @@ export function keyToSlice(
   }
   const cur = active === null ? -1 : xi.indexOf(active.pointIndex);
   const st = e.shiftKey ? Math.max(1, Math.round(xi.length / 10)) : 1;
-  const pos =
-    k === 'ArrowRight'
-      ? Math.min(xi.length - 1, cur < 0 ? 0 : cur + st)
-      : k === 'ArrowLeft'
-        ? Math.max(0, cur < 0 ? xi.length - 1 : cur - st)
-        : k === 'Home'
-          ? 0
-          : k === 'End'
-            ? xi.length - 1
-            : null;
-  if (pos === null) return undefined;
+  const d = k === 'ArrowRight' ? st : k === 'ArrowLeft' ? -st : 0;
+  const last = xi.length - 1;
+  const pos = d ? (cur < 0 ? (d > 0 ? 0 : last) : clamp(cur + d, 0, last)) : k === 'Home' ? 0 : k === 'End' ? last : -1;
+  if (pos < 0) return undefined;
   e.preventDefault();
   return buildSliceContext(l.data.x, l.visibleSeries, xi[pos]);
 }

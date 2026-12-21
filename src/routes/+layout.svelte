@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
 
-  import { resolve } from '$app/paths';
+  import { asset, resolve } from '$app/paths';
 
   import '$lib/theme.css';
 
@@ -15,10 +15,12 @@
     } catch {
       // ignore storage errors in restricted contexts
     }
+    document.documentElement.dataset.theme = theme;
   });
 
   function toggleTheme(): void {
     theme = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
     try {
       window.localStorage.setItem('cleospark-theme', theme);
     } catch {
@@ -27,13 +29,27 @@
   }
 </script>
 
+<svelte:head>
+  <meta
+    name="description"
+    content="Zero-dependency charting library for vanilla JS, Svelte 5, and zero-JS SSR strings."
+  >
+  <meta property="og:title" content="cleospark">
+  <meta
+    property="og:description"
+    content="Zero-dependency charting library for vanilla JS, Svelte 5, and zero-JS SSR strings."
+  >
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://cleospark.pages.dev/">
+</svelte:head>
+
 <div class="pg-shell cs-root" data-chart-theme={theme} data-theme={theme}>
   <header class="pg-header">
     <div class="pg-header-inner">
       <a class="pg-brand" href={resolve('/')}>
         <img
           class="pg-brand-logo"
-          src={theme === 'dark' ? '/logo-dark.svg' : '/logo-light.svg'}
+          src={asset(theme === 'dark' ? '/logo-dark.svg' : '/logo-light.svg')}
           alt="cleospark"
           width="115"
           height="40"

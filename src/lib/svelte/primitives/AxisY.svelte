@@ -43,6 +43,7 @@
       formatAxisTick
   );
   const dimmed = $derived(ctx.isAxisDimmed(yAxisId));
+  const axisLabel = $derived(label ?? cfg?.label);
 </script>
 
 <div
@@ -57,91 +58,78 @@
       {tk.label ?? fmt(tk.value)}
     </span>
   {/each}
-  {#if label ?? cfg?.label}
-    <span class="cs-axis-label-y">{label ?? cfg?.label}</span>
+  {#if axisLabel}
+    <span class="cs-axis-label-y">{axisLabel}</span>
   {/if}
 </div>
 
 <style>
-  .cs-axis-y {
+  :global(.cs-axis-y) {
     position: absolute;
     top: 0;
     bottom: 0;
     pointer-events: none;
     font-variant-numeric: tabular-nums;
-  }
-
-  .cs-axis-dim {
-    opacity: 0.4;
-  }
-
-  .cs-axis-y-left {
-    right: 100%;
-    padding-right: 6px;
-  }
-
-  .cs-axis-y-right {
-    left: 100%;
-    padding-left: 6px;
-  }
-
-  .cs-tick-y {
-    position: absolute;
-    transform: translateY(-50%);
-    font-size: 11px;
-    color: var(--cs-text-muted, #64748b);
-    white-space: nowrap;
-  }
-
-  .cs-axis-y-left .cs-tick-y {
-    right: 6px;
-  }
-
-  .cs-axis-y-right .cs-tick-y {
-    left: 6px;
-  }
-
-  .cs-axis-marks .cs-tick-y::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 10px;
-    height: 1.5px;
-    margin-top: -0.75px;
-    background: var(--cs-tm, var(--cs-text));
-  }
-
-  .cs-axis-y-right.cs-axis-marks .cs-tick-y {
-    left: 0;
-    padding-left: 14px;
-  }
-
-  .cs-axis-y-right.cs-axis-marks .cs-tick-y::before {
-    left: 0;
-  }
-
-  .cs-axis-y-left.cs-axis-marks .cs-tick-y {
-    right: 0;
-    padding-right: 14px;
-  }
-
-  .cs-axis-y-left.cs-axis-marks .cs-tick-y::before {
-    right: 0;
-  }
-
-  .cs-axis-label-y {
-    position: absolute;
-    top: -24px;
-    font-size: 11px;
-    color: var(--cs-text-muted, #64748b);
-    white-space: nowrap;
-  }
-
-  .cs-axis-y-left .cs-axis-label-y {
-    left: 0;
-  }
-
-  .cs-axis-y-right .cs-axis-label-y {
-    right: 0;
+    :global {
+      &.cs-axis-dim {
+        opacity: 0.4;
+      }
+      &.cs-axis-y-left {
+        right: 100%;
+        padding-right: 6px;
+        .cs-tick-y {
+          right: 6px;
+        }
+        .cs-axis-label-y {
+          left: 0;
+        }
+        &.cs-axis-marks .cs-tick-y {
+          right: 0;
+          padding-right: 14px;
+          &::before {
+            right: 0;
+          }
+        }
+      }
+      &.cs-axis-y-right {
+        left: 100%;
+        padding-left: 6px;
+        .cs-tick-y {
+          left: 6px;
+        }
+        .cs-axis-label-y {
+          right: 0;
+        }
+        &.cs-axis-marks .cs-tick-y {
+          left: 0;
+          padding-left: 14px;
+          &::before {
+            left: 0;
+          }
+        }
+      }
+      .cs-tick-y,
+      .cs-axis-label-y {
+        position: absolute;
+        font-size: 11px;
+        color: var(--cs-text-muted, #64748b);
+        white-space: nowrap;
+      }
+      .cs-tick-y {
+        transform: translateY(-50%);
+      }
+      &.cs-axis-marks .cs-tick-y::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        width: 10px;
+        height: 1.5px;
+        margin-top: -0.75px;
+        background: var(--cs-tm, var(--cs-text));
+      }
+      .cs-axis-label-y {
+        top: -24px;
+      }
+    }
   }
 </style>

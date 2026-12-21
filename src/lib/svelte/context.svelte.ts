@@ -48,26 +48,22 @@ export function computeAxisTicks(
   d1: number,
   count: number,
   widthPx?: number,
-  intSource?: ReadonlyArray<number>
+  intSource?: ReadonlyArray<number>,
+  timeZone?: string
 ): number[] {
-  if (scale === 'time') return timeTicks(d0, d1, count, widthPx);
+  if (scale === 'time') return timeTicks(d0, d1, count, widthPx, timeZone);
   if (scale === 'log') return logTicks(d0, d1, count);
   const ticks = niceTicks(d0, d1, count, widthPx);
-  const isIntLinear =
-    scale === 'linear' &&
-    intSource !== undefined &&
-    intSource.length > 0 &&
-    intSource.every(Number.isInteger) &&
-    Math.abs(d1 - d0) >= 3;
-  if ((scale === 'band' || isIntLinear) && ticks.length > 0) {
+  const isInt =
+    scale === 'band' ||
+    (scale === 'linear' &&
+      intSource !== undefined &&
+      intSource.length > 0 &&
+      intSource.every(Number.isInteger) &&
+      Math.abs(d1 - d0) >= 1);
+  if (isInt && ticks.length > 0) {
     const ints = ticks.filter(Number.isInteger);
-    if (ints.length >= 2) return ints;
-    const out: number[] = [];
-    for (const t of ticks) {
-      const r = Math.round(t);
-      if (r >= d0 && r <= d1 && out[out.length - 1] !== r) out.push(r);
-    }
-    return out;
+    return ints.length >= 2 ? ints : [...new Set(ticks.map(Math.round))].filter((r) => r >= d0 && r <= d1);
   }
   return ticks;
 }

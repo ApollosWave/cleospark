@@ -3,7 +3,7 @@
   import { buildLinePath } from '../../core/path.js';
   import { toEpochMs } from '../../core/scales.js';
   import type { CurveType, SeriesSpec, XDatum } from '../../core/types.js';
-  import { getChartContext, resolveSeriesIndex, seriesColor } from '../context.svelte.js';
+  import { getChartContext, seriesColor } from '../context.svelte.js';
 
   interface Props {
     series: SeriesSpec;
@@ -43,11 +43,11 @@
   const visible = $derived(ctx.isSeriesVisible(series.id));
   const yScale = $derived(ctx.getYScale(yAxisId ?? series.yAxisId));
   const ySource = $derived(useComparison ? (series.comparison ?? []) : series.y);
-  const fallbackStroke = $derived(seriesColor(series, seriesIndex ?? resolveSeriesIndex(ctx, series)));
+  const fallbackStroke = $derived(seriesColor(series, seriesIndex ?? ctx.seriesIndexOf(series)));
   const stroke = $derived(
     gradientId && GRAD_ID_RE.test(gradientId) ? `url(#${gradientId})` : safeColor(color, fallbackStroke)
   );
-  const isDashed = $derived(dashed ?? (useComparison ? true : undefined) ?? series.dashed ?? false);
+  const isDashed = $derived(Boolean(dashed ?? (useComparison || series.dashed)));
   const d = $derived.by(() => {
     if (!visible) return '';
     const xRaw = x ? x.map(toEpochMs) : ctx.xNums;

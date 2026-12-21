@@ -7,7 +7,10 @@ import { formatUtcTick } from '../core/ticks.js';
 import { renderSvgInner } from './svg.js';
 
 const ABS = 'position:absolute;';
+const REL = 'position:relative;';
+const FULL = 'width:100%;height:100%';
 const PE = 'pointer-events:none';
+const TR = 'transform:translate(';
 const MUTED = 'var(--cs-text-muted)';
 const lbl = (cls: string, pos: string, text: string, c = MUTED, sz = 11): string =>
   `<span class="${cls}" style="${ABS}${pos};font-size:${sz}px;color:${c};white-space:nowrap;${PE}">` +
@@ -52,44 +55,38 @@ export function renderPlotHtml(spec: PlotLayoutSpec, m: PlotLayout): string {
   let ov = '';
   let hasRight = false;
 
-  const pushY = (id: string, cls: string, side: string, dx: number, emitGrid: boolean): boolean => {
+  const pushY = (id: string, isRight: boolean, emitGrid: boolean): boolean => {
     const ticks = m.yt.get(id);
     if (!ticks) return false;
     const sc = m.yAt(id);
-    const cfg = (yAxes && yAxes[id]) || yAxis;
+    const cfg = yAxes?.[id] || yAxis;
     const fmt = cfg?.format ?? spec.formatY;
     const loc = cfg?.locale ?? spec.locale;
+    const cls = isRight ? 'cs-tick-y-right' : 'cs-tick-y';
+    const side = isRight ? 'left' : 'right';
+    const dx = isRight ? 6 : -6;
     for (const v of ticks) {
       const yPct = fmtCoord(sc(v));
       if (emitGrid) grid += gridLine('cs-grid-h', `left:0;right:0;top:${yPct}%`, 'top');
-      ov += lbl(cls, `${side}:100%;top:${yPct}%;transform:translate(${dx}px,-50%)`, fmt ? fmt(v) : scalar(v, loc));
+      ov += lbl(cls, `${side}:100%;top:${yPct}%;${TR}${dx}px,-50%)`, fmt ? fmt(v) : scalar(v, loc));
     }
     return true;
   };
 
   if (!isSpark) {
     const rightId = yAxes && Object.keys(yAxes).find((id) => id !== m.dy && yAxes[id].position === 'right');
-    const defCfg = (yAxes && yAxes[m.dy]) || yAxis;
+    const defCfg = yAxes?.[m.dy] || yAxis;
     const defRight = !rightId && defCfg?.position === 'right';
-    hasRight = Boolean(rightId && pushY(rightId, 'cs-tick-y-right', 'left', 6, false)) || defRight;
-    pushY(
-      m.dy,
-      defRight ? 'cs-tick-y-right' : 'cs-tick-y',
-      defRight ? 'left' : 'right',
-      defRight ? 6 : -6,
-      (defCfg?.grid ?? yAxis?.grid) !== false
-    );
+    hasRight = Boolean(rightId && pushY(rightId, true, false)) || defRight;
+    pushY(m.dy, defRight, (defCfg?.grid ?? yAxis?.grid) !== false);
     const tz = xAxis?.timeZone ?? spec.timeZone;
     const xLoc = xAxis?.locale ?? spec.locale;
     const span = m.xSc ? Math.abs(m.xSc.domain[1] - m.xSc.domain[0]) : 0;
     const gv = xAxis?.grid === true;
     const ang = xAxis?.tickAngle ?? 0;
-    const xTf =
-      ang < 0
-        ? `transform-origin:100% 0;transform:translate(-100%,6px) rotate(${fmtCoord(ang)}deg)`
-        : ang > 0
-          ? `transform-origin:0 0;transform:translate(0,6px) rotate(${fmtCoord(ang)}deg)`
-          : 'transform:translate(-50%,6px)';
+    const xTf = ang
+      ? `transform-origin:${ang < 0 ? 100 : 0}% 0;${TR}${ang < 0 ? -100 : 0}%,6px) rotate(${fmtCoord(ang)}deg)`
+      : `${TR}-50%,6px)`;
     for (let ti = 0; ti < m.xt.length; ti++) {
       const [pos, val] = m.xt[ti];
       const xPct = fmtCoord(pos);
@@ -100,27 +97,25 @@ export function renderPlotHtml(spec: PlotLayoutSpec, m: PlotLayout): string {
           : typeof val === 'number'
             ? scalar(val, xLoc)
             : String(val);
-      const pref = xAxis?.tickPrefix ? xAxis.tickPrefix(val, ti) : '';
-      const txt = pref ? `${pref} ${formatX(spec, val, fb)}` : formatX(spec, val, fb);
-      ov += lbl('cs-tick-x', `left:${xPct}%;top:100%;${xTf}`, txt);
+      const pref = xAxis?.tickPrefix?.(val, ti);
+      ov += lbl('cs-tick-x', `left:${xPct}%;top:100%;${xTf}`, `${pref ? `${pref} ` : ''}${formatX(spec, val, fb)}`);
     }
     for (const [x, y, , , c, , l] of m.zs) {
-      if (l) ov += lbl('cs-zone-label', `left:${fmtCoord(x + 1)}%;top:${fmtCoord(y + 1)}%`, l, escapeHtml(c), 10);
+      if (l) ov += lbl('cs-zone-label', `left:${fmtCoord(x + 1)}%;top:${fmtCoord(y + 1)}%`, l, c, 10);
     }
     for (const v of m.vl) {
       if (v.label) {
         ov += lbl(
           'cs-annotation-label',
-          `left:${fmtCoord(v.xPct)}%;top:${v.lane * 15}px;transform:translateX(3px)`,
+          `left:${fmtCoord(v.xPct)}%;top:${v.lane * 15}px;${TR}3px)`,
           v.label,
-          escapeHtml(v.color!),
+          v.color!,
           10
         );
       }
     }
     if (yAxis?.label) ov += lbl('cs-axis-label-y', 'left:0;top:-12px', yAxis.label, MUTED, 10);
-    if (xAxis?.label)
-      ov += lbl('cs-axis-label-x', 'right:0;top:100%;transform:translateY(6px)', xAxis.label, MUTED, 10);
+    if (xAxis?.label) ov += lbl('cs-axis-label-x', `right:0;top:100%;${TR}0,6px)`, xAxis.label, MUTED, 10);
   }
 
   const p = spec.padding;
@@ -137,11 +132,11 @@ export function renderPlotHtml(spec: PlotLayoutSpec, m: PlotLayout): string {
 
   const svg =
     '<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="cs-svg"' +
-    ' style="width:100%;height:100%;display:block;overflow:visible" aria-hidden="true">' +
+    ` style="${FULL};display:block;overflow:hidden" aria-hidden="true">` +
     `${renderSvgInner(spec, m)}</svg>`;
   return (
-    `${head}<div class="cs-frame" style="flex:1;position:relative;padding:${pad};box-sizing:border-box">` +
-    `<div class="cs-plot" style="position:relative;width:100%;height:100%">${grid}${svg}${ov}</div></div></div>`
+    `${head}<div class="cs-frame" style="flex:1;${REL}padding:${pad};box-sizing:border-box">` +
+    `<div class="cs-plot" style="${REL}${FULL}">${grid}${svg}${ov}</div></div></div>`
   );
 }
 

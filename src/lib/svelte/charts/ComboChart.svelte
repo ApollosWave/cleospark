@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { clamp, minMaxFinite } from '../../core/num.js';
+  import { clamp, isFin, minMaxFinite } from '../../core/num.js';
   import { inferXScaleType, toEpochMs } from '../../core/scales.js';
   import { classifyThreshold } from '../../core/thresholds.js';
   import type { AxisConfig, ColumnarData, ZoomRange } from '../../core/types.js';
@@ -41,16 +41,15 @@
       let hi = ax?.softMax;
       const hit = (t?: string) =>
         rightKey && axisId === rightKey ? t === rightKey : t === leftKey || (!t && axisId === leftKey);
-      for (const t of ts) {
-        if (t.axis !== 'x' && hit(t.yAxisId)) {
-          lo = lo === undefined ? t.value : Math.min(lo, t.value);
-          hi = hi === undefined ? t.value : Math.max(hi, t.value);
-        }
-      }
+      const inc = (v: number) => {
+        lo = lo === undefined ? v : Math.min(lo, v);
+        hi = hi === undefined ? v : Math.max(hi, v);
+      };
+      for (const t of ts) if (t.axis !== 'x' && hit(t.yAxisId)) inc(t.value);
       for (const z of zs) {
         if (z.axis !== 'x' && hit(z.yAxisId)) {
-          lo = lo === undefined ? Math.min(z.from, z.to) : Math.min(lo, z.from, z.to);
-          hi = hi === undefined ? Math.max(z.from, z.to) : Math.max(hi, z.from, z.to);
+          inc(z.from);
+          inc(z.to);
         }
       }
       return lo === ax?.softMin && hi === ax?.softMax ? ax : { ...ax, softMin: lo, softMax: hi };
@@ -111,7 +110,7 @@
       const d = Math.abs(xs[i] - xs[i - 1]);
       if (d > 0 && d < step) step = d;
     }
-    const align = p.barAlignment ?? 'edge';
+    const align = cfg.align;
     const bars = ctx.visibleSeries.filter((s) => s.kind === 'bar');
     const spanPx = align === 'edge' ? ctx.plotWidth / Math.max(1, ctx.data.x.length - 1) : (step / 100) * ctx.plotWidth;
     const gap = resolveBarGap(p.barGap, ctx.plotEl, p.style, spanPx);
@@ -132,7 +131,7 @@
       let prevY: number | null = null;
       for (let i = 0; i < xs.length; i++) {
         const yv = s.y[i];
-        if (yv == null || !Number.isFinite(yv)) continue;
+        if (!isFin(yv)) continue;
         const yP = yS(yv);
         const xv = ctx.xNums[i];
         const fill =
@@ -180,7 +179,7 @@
     const act = ctx.active;
     if (!act) return {};
     const cx = (ctx.xScale(ctx.xNums[act.pointIndex]) / 100) * ctx.plotWidth;
-    const list = act.mode === 'point' ? [{ series: act.series, y: act.y }] : act.items;
+    const list = act.mode === 'point' ? [act] : act.items;
     const dots: PlotDot[] = [];
     for (const it of list) {
       if (it.series.kind === 'bar') continue;

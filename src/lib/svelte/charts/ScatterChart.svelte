@@ -89,13 +89,14 @@
   let stageEl = $state<HTMLDivElement | null>(null);
   let plotW = $state(640);
   let plotH = $state(320);
-  let hovered = $state<PlottedScatterPoint | null>(null);
+  let hoveredId = $state<string | null>(null);
   let pointer = $state<PointerPos | null>(null);
 
   const resolvedGrid = $derived(resolveGrid(grid, undefined, undefined, undefined));
   const layout = $derived(
     computeScatterLayout(points, { xScale, yScale, xMin, xMax, yMin, yMax, xTickCount, yTickCount, pareto, quadrant })
   );
+  const hovered = $derived(hoveredId ? (layout.points.find((p) => p.point.id === hoveredId) ?? null) : null);
 
   const focusedFamily = $derived(hovered ? (hovered.point.family ?? null) : activeFamily);
   const focusedGroup = $derived(hovered ? null : activeGroup);
@@ -137,8 +138,14 @@
   );
 
   function enterPoint(item: PlottedScatterPoint, e: PointerEvent): void {
-    hovered = item;
+    hoveredId = item.point.id;
     pointer = { x: e.clientX, y: e.clientY };
+  }
+
+  function focusPoint(item: PlottedScatterPoint, e: FocusEvent): void {
+    hoveredId = item.point.id;
+    const r = (e.currentTarget as Element).getBoundingClientRect();
+    pointer = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }
 
   function movePoint(e: PointerEvent): void {
@@ -146,7 +153,7 @@
   }
 
   function leavePoint(): void {
-    hovered = null;
+    hoveredId = null;
     pointer = null;
   }
 
@@ -186,7 +193,7 @@
   class="cs-root cs-scatter-chart {className}"
   style={styleAttr}
   bind:this={rootEl}
-  role="img"
+  role="group"
   aria-label={ariaLabel}
 >
   {#if layout.points.length === 0}
@@ -273,9 +280,14 @@
               onpointerenter={(e) => enterPoint(item, e)}
               onpointermove={movePoint}
               onpointerleave={leavePoint}
+              onfocus={(e) => focusPoint(item, e)}
+              onblur={leavePoint}
               onclick={(e) => togglePoint(item, e)}
               onkeydown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') togglePoint(item, e);
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  togglePoint(item, e);
+                }
               }}
             />
           {/each}

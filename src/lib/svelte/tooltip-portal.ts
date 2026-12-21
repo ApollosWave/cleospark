@@ -70,19 +70,14 @@ export function placeAnchorRect(
   return (node: HTMLElement) => {
     if (!anchorRect) return;
     const r = node.getBoundingClientRect();
-    let bound: Rect;
+    let bound: Rect = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
     if (boundEl) {
       bound = toRect(boundEl.getBoundingClientRect());
-    } else {
-      let left = 0;
-      let width = window.innerWidth;
-      if (chartEl) {
-        const cr = chartEl.getBoundingClientRect();
-        const il = Math.max(0, cr.left);
-        const ir = Math.min(width, cr.right);
-        if (ir - il >= (r.width || node.offsetWidth) + pad * 2) [left, width] = [il, ir - il];
-      }
-      bound = { left, top: 0, width, height: window.innerHeight };
+    } else if (chartEl) {
+      const cr = chartEl.getBoundingClientRect();
+      const il = Math.max(0, cr.left);
+      const w = Math.min(bound.width, cr.right) - il;
+      if (w >= (r.width || node.offsetWidth) + pad * 2) bound = { ...bound, left: il, width: w };
     }
     applyTooltipPos(node, anchorRect, bound, pad, r);
   };

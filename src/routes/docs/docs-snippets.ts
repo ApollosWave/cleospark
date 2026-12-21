@@ -44,7 +44,7 @@ export const TOC_ITEMS: ReadonlyArray<readonly [id: string, label: string]> = [
   ['accessibility', 'Accessibility and UTC']
 ];
 
-const RELEASE_TGZ = 'https://github.com/ApollosWave/cleospark/releases/download/v0.1.0/cleospark-0.1.0.tgz';
+const RELEASE_TGZ = 'https://github.com/ApollosWave/cleospark/releases/download/v0.1.1/cleospark-0.1.1.tgz';
 export const INSTALL_CMD = `npm install ${RELEASE_TGZ}`;
 
 export const QUICK_START_TABS: readonly QuickStartTab[] = [
@@ -158,24 +158,38 @@ export const SUBPATH_GROUPS: ReadonlyArray<{ title: string; rows: readonly Subpa
       sub('cleospark/svelte/metric-header', 'MetricHeader KPI heading with delta, invertDelta, and hover formula'),
       sub('cleospark/svelte/trend-indicator', 'TrendIndicator standalone delta pill with invert option'),
       sub('cleospark/svelte/skeleton', 'ChartSkeleton zero-SVG loading placeholders (6 shapes)'),
+      sub('cleospark/svelte/sparkline', 'Sparkline inline line or bar sparkline (kind="bar") with hover readout'),
       sub('cleospark/svelte/spark-bar', 'SparkBar inline column sparkline with tracks, thresholds, and targetLine'),
       sub('cleospark/svelte/spark-funnel', 'SparkFunnel inline miniature conversion funnel for KPI cards'),
       sub('cleospark/svelte/bullet-needle', 'BulletNeedle tabular value + needle marker over dashed threshold rails'),
       sub('cleospark/svelte/phase-bar', 'PhaseBreakdown proportional phase bar with before-to-after savings delta'),
       sub('cleospark/svelte/distribution-bar', 'DistributionBar segmented bar with floating pin and sibling dimming'),
       sub('cleospark/svelte/distribution-strip', 'DistributionStrip compact micro strip with optional right value'),
+      sub('cleospark/svelte/status-strip', 'StatusStrip uptime status cells with keyboard focus and tooltips'),
       sub('cleospark/svelte/range-slider', 'RangeSlider mini overview sparkline with drag handles for bind:zoomRange'),
       sub('cleospark/svelte/funnel', 'FunnelChart conversion steps with scale ("auto" | "linear" | "log")'),
-      sub('cleospark/svelte/donut', 'DonutChart ring segments (cleospark/svelte/pie wraps this)'),
+      sub('cleospark/svelte/donut', 'DonutChart ring segments with keyboard focus and linked hover'),
+      sub('cleospark/svelte/pie', 'PieChart solid pie wrapper over DonutChart'),
+      sub('cleospark/svelte/gauge', 'Gauge semi-circular dial with animated progress arc'),
+      sub('cleospark/svelte/ring-gauge', 'RingGauge compact circular progress indicator'),
+      sub('cleospark/svelte/cohort', 'CohortGrid retention heatmap table with weighted summary row'),
+      sub('cleospark/svelte/sankey', 'SankeyChart interactive flow diagram with node/link highlighting'),
+      sub('cleospark/svelte/trace', 'TraceWaterfall collapsible request span waterfall'),
+      sub('cleospark/svelte/map', 'WorldMap interactive choropleth map (geometry imported separately)'),
+      sub('cleospark/svelte/treemap', 'TreemapChart headered click-to-zoom hierarchy with optional hatching'),
+      sub('cleospark/svelte/lineage', 'LineageGraph staged pipeline cards with upstream/downstream tracing'),
       sub('cleospark/svelte/combo', 'ComboChart dual-Y bars, lines, zones, thresholds'),
       sub('cleospark/svelte/line', 'LineChart multi-series, comparison, spaghetti, stats'),
+      sub('cleospark/svelte/area', 'StackedAreaChart (stacked, percent, diverging modes)'),
       sub('cleospark/svelte/bar', 'BarChart with 9 modes, per-bar color/pattern, shade stacks, oblique ticks'),
       sub('cleospark/svelte/scatter', 'ScatterChart with log scales, Pareto frontier, quadrant, family lines'),
       sub('cleospark/svelte/radar', 'RadarChart spider chart with concentric rings and dense-series highlight'),
       sub('cleospark/svelte/cohort-pyramid', 'CohortPyramid spring-animated cohort scrubber with pinning'),
-      sub('cleospark/svelte/area', 'StackedAreaChart (stacked, percent, diverging modes)'),
+      sub('cleospark/svelte/tooltip', 'Portaled Tooltip component (context or standalone anchor)'),
+      sub('cleospark/svelte/legend', 'Legend series toggle with click to hide and Shift+click to solo'),
+      sub('cleospark/svelte/readout', 'ReadoutBar live accessible readout strip for active chart values'),
       sub('cleospark/svelte/a11y', 'A11yTable sr-only or native collapsible details table'),
-      sub('cleospark/svelte/tooltip', 'Portaled Tooltip (also legend, readout, theme, map, treemap)')
+      sub('cleospark/svelte/theme', 'ThemeProvider scoped light or dark token wrapper')
     ]
   }
 ];

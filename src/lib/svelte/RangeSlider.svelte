@@ -4,6 +4,7 @@
   import { SERIES_COLORS } from '../core/palette.js';
   import { buildAreaPath, buildLinePath } from '../core/path.js';
   import { createLinearScale, inferXScaleType, toEpochMs } from '../core/scales.js';
+  import { formatUtcTick } from '../core/ticks.js';
   import type { ColumnarData, SyncGroup, XDatum, ZoomRange } from '../core/types.js';
   import { clampZoomRange } from '../core/zoom.js';
 
@@ -13,6 +14,7 @@
     sync?: SyncGroup;
     height?: number;
     minFraction?: number;
+    step?: number;
     color?: string;
     formatX?: (value: XDatum) => string;
     showReset?: boolean;
@@ -32,6 +34,7 @@
 
   const height = $derived(Math.max(28, p.height ?? 44));
   const minFrac = $derived(clamp(p.minFraction ?? 0.05, 0.01, 0.9));
+  const snapStep = $derived(p.step && Number.isFinite(p.step) && p.step > 0 ? p.step : 0);
   const xType = $derived(inferXScaleType(p.data.x));
   const xNums = $derived(xType === 'band' ? p.data.x.map((_, i) => i) : p.data.x.map(toEpochMs));
 
@@ -80,15 +83,30 @@
     const raw: XDatum = xType === 'band' ? (p.data.x[Math.round(v)] ?? v) : xType === 'time' ? new Date(v) : v;
     if (p.formatX) return p.formatX(raw);
     if (xType === 'band') return String(raw);
+    if (xType === 'time') return formatUtcTick(v, span);
     return Number.isInteger(v) ? String(v) : v.toFixed(1);
   };
+
+  const snapVal = (v: number): number =>
+    snapStep ? clamp(bounds[0] + Math.round((v - bounds[0]) / snapStep) * snapStep, bounds[0], bounds[1]) : v;
 
   function commit(next: ZoomRange | null, emitSync = true): void {
     let out: ZoomRange | null = next;
     if (out && span > 0) {
-      const clamped = clampZoomRange(out, bounds);
-      const nearFull = clamped[0] - bounds[0] <= span * 0.004 && bounds[1] - clamped[1] <= span * 0.004;
-      out = nearFull ? null : clamped;
+      let clamped = clampZoomRange(out, bounds);
+      if (snapStep) {
+        let lo = snapVal(clamped[0]);
+        let hi = snapVal(clamped[1]);
+        if (hi - lo < snapStep) {
+          hi = Math.min(bounds[1], lo + snapStep);
+          lo = Math.max(bounds[0], hi - snapStep);
+        }
+        clamped = [lo, hi];
+        out = lo <= bounds[0] && hi >= bounds[1] ? null : clamped;
+      } else {
+        const nearFull = clamped[0] - bounds[0] <= span * 0.004 && bounds[1] - clamped[1] <= span * 0.004;
+        out = nearFull ? null : clamped;
+      }
     }
     zoomRange = out;
     p.onZoomChange?.(out);
@@ -103,17 +121,21 @@
     });
   });
 
+  let stopDrag: (() => void) | null = null;
+  $effect(() => () => stopDrag?.());
+
   function beginDrag(kind: DragKind, e: PointerEvent): void {
     if (e.button !== 0 || !trackEl || span <= 0) return;
     e.preventDefault();
     e.stopPropagation();
+    stopDrag?.();
     const rect = trackEl.getBoundingClientRect();
     if (rect.width <= 0) return;
     const mode: DragKind = kind === 'pan' && !isZoomed ? 'brush' : kind;
     dragKind = mode;
     const startX = e.clientX;
     const init: ZoomRange = [active[0], active[1]];
-    const minSpan = span * minFrac;
+    const minSpan = snapStep ? Math.max(snapStep, Math.ceil((span * minFrac) / snapStep) * snapStep) : span * minFrac;
     const pxToDom = (cx: number): number => bounds[0] + clamp((cx - rect.left) / rect.width, 0, 1) * span;
     const anchor = pxToDom(startX);
 
@@ -124,8 +146,8 @@
       } else if (mode === 'end') {
         commit([init[0], clamp(init[1] + dx, init[0] + minSpan, bounds[1])]);
       } else if (mode === 'pan') {
-        const w = init[1] - init[0];
-        const lo = clamp(init[0] + dx, bounds[0], bounds[1] - w);
+        const w = snapStep ? Math.max(snapStep, snapVal(init[1]) - snapVal(init[0])) : init[1] - init[0];
+        const lo = clamp(snapVal(init[0] + dx), bounds[0], bounds[1] - w);
         commit([lo, lo + w]);
       } else {
         const cur = pxToDom(ev.clientX);
@@ -139,11 +161,13 @@
 
     const onUp = (): void => {
       dragKind = null;
+      stopDrag = null;
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
     };
 
+    stopDrag = onUp;
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
@@ -156,8 +180,9 @@
       commit(null);
       return;
     }
-    const step = span * (e.shiftKey ? 0.15 : 0.05);
-    const minSpan = span * minFrac;
+    const rawStep = span * (e.shiftKey ? 0.15 : 0.05);
+    const step = snapStep ? Math.max(snapStep, Math.round(rawStep / snapStep) * snapStep) : rawStep;
+    const minSpan = snapStep ? Math.max(snapStep, Math.ceil((span * minFrac) / snapStep) * snapStep) : span * minFrac;
     const [lo, hi] = active;
     let next: ZoomRange | null = null;
     if (e.key === 'ArrowLeft') {

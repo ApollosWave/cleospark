@@ -133,7 +133,7 @@ export interface PlotHover {
 
 const nfCache = new Map<string, Intl.NumberFormat>();
 export function fmtN(v: number, loc: string): string {
-  if (!Number.isFinite(v)) return '—';
+  if (!isFin(v)) return '—';
   let f = nfCache.get(loc);
   if (!f) {
     f = new Intl.NumberFormat(loc, { maximumFractionDigits: 2 });
@@ -142,7 +142,7 @@ export function fmtN(v: number, loc: string): string {
   return f.format(v);
 }
 
-export const safeCol = (c: string | undefined, fb: string): string => (c ? safeColor(c, fb) : fb);
+export const safeCol = safeColor;
 export const seriesStroke = (ctx: ChartContext, s: SeriesSpec): string => seriesColor(s, ctx.seriesIndexOf(s));
 export const xPositions = (ctx: ChartContext): number[] => ctx.xNums.map((v) => ctx.xScale(v));
 export const yThresholdsFor = (ts: ReadonlyArray<ThresholdSpec> | undefined, s: SeriesSpec): ThresholdSpec[] =>
@@ -178,21 +178,20 @@ export function rangeBandPathD(
   const rc: CurveType | undefined = c === 'step-before' ? 'step-after' : c === 'step-after' ? 'step-before' : c;
   const bridge = s.connectNulls ?? connectNulls;
   const parts: string[] = [];
-  let rx: number[] = [];
-  let rh: number[] = [];
-  let rl: number[] = [];
+  const rx: number[] = [];
+  const rh: number[] = [];
+  const rl: number[] = [];
   const flush = () => {
     if (rx.length > 1) {
       const top = buildLinePath(rx, rh, { curve: c });
       const bot = buildLinePath(rx.reverse(), rl.reverse(), { curve: rc }).slice(2);
       parts.push(`${top} L ${bot} Z`);
     }
-    rx = [];
-    rh = [];
-    rl = [];
+    rx.length = rh.length = rl.length = 0;
   };
   for (let i = 0; i < n; i++) {
-    const [a, b] = [lb[i], ub[i]];
+    const a = lb[i];
+    const b = ub[i];
     if (isFin(a) && isFin(b)) {
       rx.push(xs[i]);
       rh.push(yScale(Math.max(a, b)));
@@ -203,19 +202,18 @@ export function rangeBandPathD(
   return parts.join(' ');
 }
 
-export function missingGapRanges(ctx: ChartContext): Array<readonly [number, number]> {
-  const n = ctx.xNums.length;
+export function missingGapRanges(ctx: ChartContext, xs = xPositions(ctx)): Array<readonly [number, number]> {
+  const n = xs.length;
   const vis = ctx.visibleSeries;
   const out: Array<readonly [number, number]> = [];
   if (!n || !vis.length) return out;
-  const xAt = (i: number) => ctx.xScale(ctx.xNums[i]);
   const miss = (k: number) => vis.every((s) => !isFin(s.y[k]));
   for (let i = 0; i < n; i++) {
     if (!miss(i)) continue;
     let j = i;
     while (j + 1 < n && miss(j + 1)) j++;
-    const a = clamp(i > 0 ? (xAt(i - 1) + xAt(i)) / 2 : xAt(0), 0, 100);
-    const b = clamp(j < n - 1 ? (xAt(j) + xAt(j + 1)) / 2 : xAt(n - 1), 0, 100);
+    const a = clamp(i > 0 ? (xs[i - 1] + xs[i]) / 2 : xs[0], 0, 100);
+    const b = clamp(j < n - 1 ? (xs[j] + xs[j + 1]) / 2 : xs[n - 1], 0, 100);
     if (b - a > 0.2) out.push([a, b - a]);
     i = j;
   }
@@ -247,6 +245,7 @@ export function createBrushAttach(
     const pct = (v: number) => (v / ctx.plotWidth) * 100;
     const emit = (x: number, y: number) => setDrag(`left:${pct(Math.min(x, y))}%;width:${pct(Math.abs(y - x))}%`);
     const clr = () => {
+      if (id !== null && host.hasPointerCapture?.(id)) host.releasePointerCapture(id);
       id = null;
       setDrag(null);
     };
@@ -255,7 +254,7 @@ export function createBrushAttach(
         'pointerdown',
         (ev) => {
           const e = ev as PointerEvent;
-          if (e.button !== 0 || ctx.plotWidth <= 0) return;
+          if (e.button !== 0 || ctx.plotWidth <= 0 || (e.target as Element)?.closest?.('button')) return;
           id = e.pointerId;
           a = lx(e);
           emit(a, a);
@@ -283,6 +282,7 @@ export function createBrushAttach(
         }
       ],
       ['pointercancel', clr],
+      ['lostpointercapture', clr],
       ['dblclick', () => ctx.resetZoom()]
     ];
     for (const [k, fn] of evs) host.addEventListener(k, fn);

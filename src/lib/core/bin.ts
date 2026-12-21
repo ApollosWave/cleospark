@@ -47,7 +47,9 @@ export function binValues(
   }
   if (lo > hi) return [];
   if (lo === hi) {
-    return [{ from: lo, to: hi, count: valid.length }];
+    let count = 0;
+    for (const v of valid) if (v === lo) count++;
+    return [{ from: lo, to: hi, count }];
   }
 
   const rawCount =

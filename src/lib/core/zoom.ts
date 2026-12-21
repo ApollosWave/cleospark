@@ -1,8 +1,8 @@
-import { clamp } from './num.js';
+import { clamp, isFin } from './num.js';
 import type { ZoomRange } from './types.js';
 
 export const normalizeZoomDrag = (a: number, b: number, minPx = 4): readonly [number, number] | null =>
-  Number.isFinite(a - b) && Math.abs(b - a) >= minPx ? (a <= b ? [a, b] : [b, a]) : null;
+  isFin(a - b) && Math.abs(b - a) >= minPx ? (a <= b ? [a, b] : [b, a]) : null;
 
 export function clampZoomRange(r: ZoomRange, b: ZoomRange): ZoomRange {
   const lo = Math.min(b[0], b[1]);

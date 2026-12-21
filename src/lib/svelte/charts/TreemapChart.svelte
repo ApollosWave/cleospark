@@ -3,7 +3,7 @@
 </script>
 
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import { cubicOut } from 'svelte/easing';
   import { Tween } from 'svelte/motion';
 
@@ -61,6 +61,7 @@
   }: Props = $props();
 
   let rootEl = $state<HTMLDivElement>();
+  let stageEl = $state<HTMLDivElement>();
   let selectedId = $state<string | null>(null);
   let hoveredSubId = $state<string | null>(null);
   const hover = createHoverAnchor<string>();
@@ -98,11 +99,15 @@
   function zoomTo(nodeId: string): void {
     const target = indexed.byId[nodeId];
     if (!target) return;
+    const restoreFocus = Boolean(stageEl && document.activeElement && stageEl.contains(document.activeElement));
     selectedId = target.id;
     hoveredSubId = null;
     hover.clear();
     onSelect?.(target);
     animateTo(target);
+    if (restoreFocus) {
+      tick().then(() => stageEl?.querySelector<HTMLButtonElement>('.cs-treemap-tile')?.focus());
+    }
   }
 
   const handleTileClick = (node: TreemapRect) => (node.hasChildren ? zoomTo(node.id) : onSelect?.(node));
@@ -186,7 +191,7 @@
       onZoom={zoomTo}
     />
 
-    <div class="cs-treemap-stage" style="height: {height}px">
+    <div class="cs-treemap-stage" style="height: {height}px" bind:this={stageEl}>
       {#each interactiveTiles as item (item.node.id)}
         <button
           type="button"

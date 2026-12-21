@@ -192,4 +192,40 @@ describe('SSR plot layout regressions (BLOCKER #2/#3, ticks, grid, hash, clippin
     expect(timeLabels).toContain('Jan 1');
     expect(timeLabels).toContain('Jan 2');
   });
+
+  // Failure mode: SSR SVG overflows viewBox, emits out-of-range hLine/rects, clips numeric bars, or emits NaN on log.
+  it('clips SSR SVG viewBox, omits out-of-range lines, pads numeric bars, and guards stacked log areas', () => {
+    const html = renderToHTML({
+      kind: 'bar',
+      data: { x: [10, 20, 30], series: [{ id: 'b', y: [10, 200, 30] }] },
+      yAxis: { min: 0, max: 100 },
+      thresholds: [{ value: 150, direction: 'above', color: '#c93b3b' }],
+      annotations: [{ kind: 'horizontal', value: -20, color: '#2a6f97' }]
+    });
+    expect(html).toContain('role="img"');
+    expect(html).toContain('overflow:hidden');
+    expect(html).not.toContain('<line ');
+
+    const rects = [...html.matchAll(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g)];
+    expect(rects).toHaveLength(3);
+    for (const [, x, y, w, h] of rects) {
+      expect(Number(x)).toBeGreaterThanOrEqual(0);
+      expect(Number(x) + Number(w)).toBeLessThanOrEqual(100.01);
+      expect(Number(y)).toBeGreaterThanOrEqual(0);
+      expect(Number(y) + Number(h)).toBeLessThanOrEqual(100.01);
+    }
+
+    const stackedLog = renderToSVG({
+      kind: 'stacked-area',
+      data: {
+        x: [1, 2, 3],
+        series: [
+          { id: 'a', y: [10, 20, 30] },
+          { id: 'b', y: [5, 15, 25] }
+        ]
+      },
+      yAxis: { scale: 'log' }
+    });
+    expect(stackedLog).not.toMatch(/NaN|Infinity|undefined/);
+  });
 });

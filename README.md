@@ -1,8 +1,18 @@
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="static/logo-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="static/logo-light.svg">
-    <img alt="cleospark" src="static/logo-light.svg" width="320">
+    <source
+      media="(prefers-color-scheme: dark)"
+      srcset="https://raw.githubusercontent.com/ApollosWave/cleospark/main/static/logo-dark.svg"
+    >
+    <source
+      media="(prefers-color-scheme: light)"
+      srcset="https://raw.githubusercontent.com/ApollosWave/cleospark/main/static/logo-light.svg"
+    >
+    <img
+      alt="cleospark"
+      src="https://raw.githubusercontent.com/ApollosWave/cleospark/main/static/logo-light.svg"
+      width="320"
+    >
   </picture>
 </p>
 
@@ -24,11 +34,11 @@ Live demo and API docs: [cleospark.pages.dev](https://cleospark.pages.dev/)
 Install the prebuilt tarball directly from GitHub Releases (works with `bun`, `npm`, `pnpm`, and `yarn` with no build step):
 
 ```bash
-bun add https://github.com/ApollosWave/cleospark/releases/download/v0.1.0/cleospark-0.1.0.tgz
+bun add https://github.com/ApollosWave/cleospark/releases/download/v0.1.1/cleospark-0.1.1.tgz
 ```
 
 ```bash
-npm install https://github.com/ApollosWave/cleospark/releases/download/v0.1.0/cleospark-0.1.0.tgz
+npm install https://github.com/ApollosWave/cleospark/releases/download/v0.1.1/cleospark-0.1.1.tgz
 ```
 
 Import the stylesheet once at your app root:
@@ -123,7 +133,7 @@ Passing `grid={true}` turns on solid horizontal and vertical lines. When omitted
 
 ### Bar Alignment, `--cs-bar-gap`, and `barRadius`
 
-`ComboChart` defaults to `barAlignment="edge"` (also supports `"center"`, `"after"`, and `"before"`). Control bar spacing using CSS variable `--cs-bar-gap` (`px`, `%`, or `0..0.9` ratio) or `barGap` / `gap`, and round bar corners with `barRadius` or `--cs-bar-radius`:
+`ComboChart` defaults to `barAlignment="edge"` (also supports `"center"`, `"after"`, and `"before"`). Control bar spacing using CSS variable `--cs-bar-gap` (`px`, `%`, or `0..0.9` ratio), `barGap` on `ComboChart`, or `gap` on `BarChart`, and round bar corners with `barRadius` or `--cs-bar-radius`:
 
 ```svelte
 <ComboChart {data} barRadius={4} style="--cs-bar-gap: 8px" />
@@ -136,7 +146,7 @@ Passing `grid={true}` turns on solid horizontal and vertical lines. When omitted
 
 ## Subpath Exports
 
-Exact subpaths come from `package.json`. CI caps below are enforced by `npm run size:strict` (`gzip level 9`, `es2022`, `svelte` externalized). Run `npm run size` for live byte counts or `npm run size:write` to refresh the benchmark snapshot.
+Exact subpaths come from `package.json`. CI caps below are enforced by `bun run size:strict` (`gzip level 9`, `es2022`, `svelte` externalized). Run `bun run size` for live byte counts or `bun run size:write` to refresh the benchmark snapshot.
 
 | Subpath                               | Purpose                                                                | CI Budget Status                                                                           |
 | :------------------------------------ | :--------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
@@ -152,12 +162,12 @@ Exact subpaths come from `package.json`. CI caps below are enforced by `npm run 
 | `cleospark/map/world-110m.json`       | Optional pre-projected 174-country world geometry                      | CI-enforced: `<= 26 KB` (`26,624 B`)                                                       |
 | `cleospark/treemap`                   | Isolated squarified treemap layout and SVG renderer                    | CI-enforced: `<= 2.25 KB` (`2,304 B`)                                                      |
 | `cleospark/lineage`                   | Staged lineage DAG layout and SVG renderer                             | CI-enforced: `<= 3.2 KB` (`3,277 B`)                                                       |
-| `cleospark/scatter`                   | Pareto frontier math, log scatter layout, and standalone SVG renderer  | Not gated standalone                                                                       |
-| `cleospark/radar`                     | Polar radar math and standalone SVG renderer                           | Not gated standalone                                                                       |
+| `cleospark/scatter`                   | Pareto frontier math, log scatter layout, and standalone SVG renderer  | CI-enforced: `<= 4.0 KB` (`4,096 B`)                                                       |
+| `cleospark/radar`                     | Polar radar math and standalone SVG renderer                           | CI-enforced: `<= 2.0 KB` (`2,048 B`)                                                       |
 | `cleospark/svelte/primitives`         | Headless Svelte 5 composition primitives                               | CI-enforced: `<= 12 KB` (`12,288 B`) minimal composable line chart + Tooltip + `theme.css` |
 | `cleospark/svelte/line`               | `LineChart` (multi-series, comparison, spaghetti, stats)               | CI-enforced: `<= 19 KB` (`19,456 B`) with Tooltip + Legend + `theme.css`                   |
 | `cleospark/svelte/combo`              | `ComboChart` (dual-Y, zones, thresholds, annotations)                  | CI-enforced: `<= 18 KB` (`18,432 B`) with Tooltip + Legend + `theme.css`                   |
-| `cleospark/svelte/area`               | `StackedAreaChart` (stacked, percent, diverging)                       | Not gated standalone                                                                       |
+| `cleospark/svelte/area`               | `StackedAreaChart` (stacked, percent, diverging)                       | CI-enforced: `<= 18 KB` (`18,432 B`) with CSS + `theme.css`                                |
 | `cleospark/svelte/bar`                | `BarChart` (9 bar modes: column, stacked, histogram, waterfall, etc.)  | CI-enforced: `<= 22 KB` (`22,528 B`) with CSS + `theme.css`                                |
 | `cleospark/svelte/sparkline`          | Svelte 5 `Sparkline` (line or bar via `kind="bar"`)                    | Not gated standalone                                                                       |
 | `cleospark/svelte/spark-bar`          | Svelte 5 `SparkBar` inline bar sparkline with dashed `targetLine`      | Not gated standalone                                                                       |
@@ -173,12 +183,12 @@ Exact subpaths come from `package.json`. CI caps below are enforced by `npm run 
 | `cleospark/svelte/phase-bar`          | `PhaseBreakdown` (stacked phase bar + before-to-after savings delta)   | Not gated standalone                                                                       |
 | `cleospark/svelte/status-strip`       | `StatusStrip`                                                          | Not gated standalone                                                                       |
 | `cleospark/svelte/cohort`             | `CohortGrid`                                                           | Not gated standalone                                                                       |
-| `cleospark/svelte/sankey`             | `SankeyChart`                                                          | Not gated standalone                                                                       |
+| `cleospark/svelte/sankey`             | `SankeyChart`                                                          | CI-enforced: `<= 7.5 KB` (`7,680 B`) with CSS + `theme.css`                                |
 | `cleospark/svelte/trace`              | `TraceWaterfall`                                                       | Not gated standalone                                                                       |
-| `cleospark/svelte/map`                | `WorldMap`                                                             | Not gated standalone                                                                       |
+| `cleospark/svelte/map`                | `WorldMap`                                                             | CI-enforced: `<= 6.0 KB` (`6,144 B`) with CSS + `theme.css`                                |
 | `cleospark/svelte/cohort-pyramid`     | `CohortPyramid` (`Spring`-animated cohort scrubber)                    | Not gated standalone                                                                       |
-| `cleospark/svelte/treemap`            | `TreemapChart` (`Tween`-animated click-to-zoom hierarchy)              | Not gated standalone                                                                       |
-| `cleospark/svelte/lineage`            | `LineageGraph` (staged pipeline cards with ancestry tracing)           | Not gated standalone                                                                       |
+| `cleospark/svelte/treemap`            | `TreemapChart` (`Tween`-animated click-to-zoom hierarchy)              | CI-enforced: `<= 10 KB` (`10,240 B`) with CSS + `theme.css`                                |
+| `cleospark/svelte/lineage`            | `LineageGraph` (staged pipeline cards with ancestry tracing)           | CI-enforced: `<= 9.0 KB` (`9,216 B`) with CSS + `theme.css`                                |
 | `cleospark/svelte/scatter`            | `ScatterChart` (log scales, Pareto frontier, quadrant, family paths)   | Not gated standalone                                                                       |
 | `cleospark/svelte/radar`              | `RadarChart` (concentric rings, radial spokes, dense-series highlight) | Not gated standalone                                                                       |
 | `cleospark/svelte/tooltip`            | `Tooltip` (context or standalone portal)                               | Not gated standalone (measured inside `svelte/line` and `svelte/combo`)                    |
@@ -195,7 +205,7 @@ Exact subpaths come from `package.json`. CI caps below are enforced by `npm run 
 ## Examples
 
 - Interactive showcase (16 multi-demo pages with 30+ interactive charts, light by default with a header dark toggle) and full API docs at `/docs`: run `bun run dev` and open `/`.
-- Vanilla JS zero-build page: see [examples/vanilla/index.html](examples/vanilla/index.html).
+- Vanilla JS demo page (run `bun run package` first so `dist/` exists): see [examples/vanilla/index.html](examples/vanilla/index.html).
 - Datastar SSE live-streaming demo: see [examples/datastar-sse/README.md](examples/datastar-sse/README.md).
 - Rails ERB and Stimulus guide: see [examples/rails-erb/README.md](examples/rails-erb/README.md).
 

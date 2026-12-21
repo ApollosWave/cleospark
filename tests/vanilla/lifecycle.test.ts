@@ -275,4 +275,50 @@ describe('vanilla mountChart lifecycle (guards leaks, stuck brush, sync echo, XS
       globalThis.ResizeObserver = origRO;
     }
   });
+
+  // Failure mode: vanilla mount misses keyboard focus/group role, uses unstacked ys for stacked-area quadtree, or leaves stale tooltip on resize.
+  it('sets tabIndex/group role, hits stacked-area upper y1 in point mode, and hides tooltip on resize', () => {
+    const roRef: { cb: ResizeObserverCallback | null } = { cb: null };
+    const origRO = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(cb: ResizeObserverCallback) {
+        roRef.cb = cb;
+      }
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    } as unknown as typeof ResizeObserver;
+    try {
+      const onHover = vi.fn<(ctx: TooltipContext | null) => void>();
+      const handle = mountChart(host, {
+        kind: 'stacked-area',
+        hoverMode: 'point',
+        data: {
+          x: [0, 50, 100],
+          series: [
+            { id: 'base', y: [40, 40, 40] },
+            { id: 'top', y: [40, 40, 40] }
+          ]
+        },
+        onHover
+      });
+      expect(host.tabIndex).toBe(0);
+      expect(host.firstElementChild?.getAttribute('role')).toBe('group');
+      stubPlotRect(host, 400, 200);
+      // Domain is [0, 80]: base y1=40 -> 50% (clientY=110), top y1=80 -> 0% (clientY=10).
+      // Pointer near y=12 must hit stacked 'top' (y1=80), not unstacked ys=40.
+      host.dispatchEvent(makePointer('pointermove', 220, 12));
+      const ctx = onHover.mock.calls.at(-1)?.[0];
+      expect(ctx?.mode).toBe('point');
+      if (ctx?.mode === 'point') expect(ctx.series.id).toBe('top');
+
+      const tip = document.body.querySelector('.cs-tip') as HTMLDivElement;
+      expect(tip.hidden).toBe(false);
+      roRef.cb?.([{ contentRect: { width: 520 } } as ResizeObserverEntry], {} as ResizeObserver);
+      expect(tip.hidden).toBe(true);
+      handle.destroy();
+    } finally {
+      globalThis.ResizeObserver = origRO;
+    }
+  });
 });

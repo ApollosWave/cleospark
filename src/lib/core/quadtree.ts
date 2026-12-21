@@ -1,3 +1,5 @@
+import { isFin } from './num.js';
+
 export interface QuadPoint {
   x: number;
   y: number;
@@ -41,7 +43,7 @@ export function createQuadtree(points: ReadonlyArray<QuadPoint>): QuadtreeIndex 
   let maxY = -Infinity;
   const valid: QuadPoint[] = [];
   for (const p of points) {
-    if (!Number.isFinite(p.x + p.y)) continue;
+    if (!isFin(p.x + p.y)) continue;
     valid.push(p);
     if (p.x < minX) minX = p.x;
     if (p.x > maxX) maxX = p.x;
@@ -88,7 +90,7 @@ export function createQuadtree(points: ReadonlyArray<QuadPoint>): QuadtreeIndex 
 
 export function bisectNearestX(xs: ReadonlyArray<number>, target: number, tol?: number): number | null {
   const n = xs.length;
-  if (!n || !Number.isFinite(target)) return null;
+  if (!n || !isFin(target)) return null;
   let lo = 0;
   let hi = n;
   while (lo < hi) {

@@ -49,7 +49,8 @@
             ctx.xDomain[1],
             xCount ?? ctx.xAxis?.tickCount ?? 6,
             ctx.plotWidth,
-            ctx.xNums
+            ctx.xNums,
+            ctx.xAxis?.timeZone ?? ctx.timeZone
           ))
       : []
   );
@@ -68,27 +69,28 @@
 </div>
 
 <style>
-  .cs-grid {
+  :global(.cs-grid) {
     position: absolute;
     inset: 0;
     pointer-events: none;
-  }
-
-  .cs-grid-h {
-    position: absolute;
-    left: 0;
-    right: 0;
-    border-top: 1px solid var(--cs-grid, #e2e8f0);
-  }
-
-  .cs-grid-h.cs-grid-d {
-    border-top-style: dashed;
-  }
-
-  .cs-grid-v {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    border-left: 1px solid var(--cs-grid, #e2e8f0);
+    :global {
+      .cs-grid-h,
+      .cs-grid-v {
+        position: absolute;
+      }
+      .cs-grid-h {
+        left: 0;
+        right: 0;
+        border-top: 1px solid var(--cs-grid, #e2e8f0);
+      }
+      .cs-grid-h.cs-grid-d {
+        border-top-style: dashed;
+      }
+      .cs-grid-v {
+        top: 0;
+        bottom: 0;
+        border-left: 1px solid var(--cs-grid, #e2e8f0);
+      }
+    }
   }
 </style>

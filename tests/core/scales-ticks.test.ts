@@ -107,6 +107,44 @@ describe('scales', () => {
     expect(time(2000)).toBe(100);
     expect(createScale(undefined, [0, 10], [0, 100])(5)).toBe(50);
   });
+
+  // Failure mode: log resolveYDomain returns <= 0 for stacked/percent/softMin:0/min:0, throwing RangeError in createLogScale.
+  it('guarantees strictly positive log Y domains across stacked, percent, and zero-bound configs', () => {
+    const s = (y: Array<number | null>): SeriesSpec => ({ id: 'a', y });
+    const cases: Array<readonly [number, number]> = [
+      resolveYDomain([s([10, 20]), s([30, 40])], [0, 1], { scale: 'log' }, { stacked: true }),
+      resolveYDomain([s([10, 20]), s([30, 40])], [0, 1], { scale: 'log' }, { stacked: true, stackMode: 'percent' }),
+      resolveYDomain([s([10, 100])], [0, 1], { scale: 'log', softMin: 0 }),
+      resolveYDomain([s([10, 100])], [0, 1], { scale: 'log', min: 0, max: 0 }),
+      resolveYDomain([s([-5, 0])], [0, 1], { scale: 'log' })
+    ];
+    for (const dom of cases) {
+      expect(dom[0]).toBeGreaterThan(0);
+      expect(dom[1]).toBeGreaterThan(0);
+      expect(() => createLogScale(dom, [100, 0])).not.toThrow();
+    }
+  });
+
+  // Failure mode: Date.parse accepts numeric/year/prefixed strings like '1'/'2024'/'Item 1' as time instead of band.
+  it('classifies numeric, year-only, prefixed, and mixed strings as band while recognizing date strings', () => {
+    for (const bandXs of [
+      ['1', '2', '3'],
+      ['2024', '2025'],
+      ['Item 1', 'Item 2'],
+      ['Order 2024', 'Order 2025'],
+      ['2024-01-01', 'Other']
+    ]) {
+      expect(inferXScaleType(bandXs)).toBe('band');
+    }
+    for (const timeXs of [
+      ['2025-01', '2025-02'],
+      ['2025/01/01', '2025/01/02'],
+      ['Mar 07, 2026', 'Mar 14, 2026'],
+      ['15 Jan 2026', '16 Jan 2026']
+    ]) {
+      expect(inferXScaleType(timeXs)).toBe('time');
+    }
+  });
 });
 
 describe('ticks', () => {
@@ -188,5 +226,34 @@ describe('ticks', () => {
     expect(narrow.every((t) => new Date(t).getUTCMinutes() === 0 && new Date(t).getUTCSeconds() === 0)).toBe(true);
     expect(timeTicks(Number.NaN, day1)).toEqual([]);
     expect(timeTicks(day0, day0)).toEqual([day0]);
+  });
+
+  // Failure mode: non-UTC timeZone ticks align to UTC midnight instead of local midnight, causing shifted labels across DST/half-hour zones.
+  it('aligns timeTicks to local calendar boundaries in non-UTC timeZones including DST and half-hour offsets', () => {
+    const nyStart = Date.UTC(2025, 2, 8, 5, 0, 0); // 2025-03-08 00:00 EST (-5)
+    const nyEnd = Date.UTC(2025, 2, 11, 4, 0, 0); // 2025-03-11 00:00 EDT (-4) across US DST spring forward
+    const nyTicks = timeTicks(nyStart, nyEnd, 4, undefined, 'America/New_York');
+    expect(nyTicks).toEqual([
+      Date.UTC(2025, 2, 8, 5),
+      Date.UTC(2025, 2, 9, 5),
+      Date.UTC(2025, 2, 10, 4),
+      Date.UTC(2025, 2, 11, 4)
+    ]);
+    expect(nyTicks.map((t) => formatUtcTick(t, nyEnd - nyStart, 'en-US', 'America/New_York'))).toEqual([
+      'Mar 8',
+      'Mar 9',
+      'Mar 10',
+      'Mar 11'
+    ]);
+
+    const istStart = Date.UTC(2025, 0, 1, 18, 30, 0); // 2025-01-02 00:00 IST (+5:30)
+    const istEnd = Date.UTC(2025, 0, 4, 18, 30, 0); // 2025-01-05 00:00 IST
+    const istTicks = timeTicks(istStart, istEnd, 4, undefined, 'Asia/Kolkata');
+    expect(istTicks).toEqual([
+      Date.UTC(2025, 0, 1, 18, 30),
+      Date.UTC(2025, 0, 2, 18, 30),
+      Date.UTC(2025, 0, 3, 18, 30),
+      Date.UTC(2025, 0, 4, 18, 30)
+    ]);
   });
 });

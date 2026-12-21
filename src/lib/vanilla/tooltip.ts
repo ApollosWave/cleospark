@@ -20,6 +20,7 @@ interface TipRow {
   deltaPct?: number | null;
 }
 
+const NW = 'white-space:nowrap';
 const mk = (tag: string, css: string, text?: string): HTMLElement => {
   const n = document.createElement(tag);
   if (css) n.style.cssText = css;
@@ -28,11 +29,11 @@ const mk = (tag: string, css: string, text?: string): HTMLElement => {
 };
 
 const fmtY = (v: number, s: SeriesSpec, spec: ChartSpec): string =>
-  spec.formatTooltipValue ? spec.formatTooltipValue(v, s) : spec.formatY ? spec.formatY(v) : fmtCoord(v);
+  spec.formatTooltipValue?.(v, s) ?? spec.formatY?.(v) ?? fmtCoord(v);
 
 const row = (it: TipRow, idx: number, spec: ChartSpec): HTMLElement => {
   const s = it.series;
-  const r = mk('div', 'display:flex;align-items:center;gap:6px;white-space:nowrap');
+  const r = mk('div', `display:flex;align-items:center;gap:6px;${NW}`);
   const sw = s.color?.trim() ? safeColor(s.color, '') : seriesColor(idx, it.color);
   if (sw) {
     r.append(
@@ -61,7 +62,7 @@ export function createPortalTooltip(hostEl?: Element | null): PortalTooltip {
       } else {
         const xTxt = formatX(spec, ctx.x, ctx.x instanceof Date ? ctx.x.toISOString() : String(ctx.x));
         const frag = document.createDocumentFragment();
-        frag.append(mk('div', 'font-weight:600;margin-bottom:3px;white-space:nowrap', xTxt));
+        frag.append(mk('div', `font-weight:600;margin-bottom:3px;${NW}`, xTxt));
         const items: ReadonlyArray<TipRow> = ctx.mode === 'point' ? [ctx] : ctx.items;
         for (let i = 0; i < items.length; i++) frag.append(row(items[i], i, spec));
         if (ctx.mode === 'slice' && ctx.missing.length) {

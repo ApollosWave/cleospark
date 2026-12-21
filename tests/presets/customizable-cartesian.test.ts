@@ -260,4 +260,35 @@ describe('Customizable cartesian APIs, barRadius, waterfall fix, and RangeSlider
     flushSync();
     expect(host.querySelectorAll('.cs-annotation-v').length).toBeGreaterThan(0);
   });
+
+  // Failure mode: narrow integer zoom emits fractional 4.5 ticks, clips left-neighbor curve below Y min, or RangeSlider ignores step snap.
+  it('keeps integer X ticks on narrow zoom, scales Y for visible edge neighbors, and snaps RangeSlider step', () => {
+    const data: ColumnarData = {
+      x: [1, 2, 3, 4, 5, 6],
+      series: [{ id: 's', y: [20, 22, 10, 28, 32, 30] }]
+    };
+    const host = mountComp(LineChart, { data, zoomRange: [3.8, 5.4], width: 480, height: 210 });
+    const xTicks = [...host.querySelectorAll('.cs-tick-x')].map((el) => el.textContent?.trim());
+    expect(xTicks).toEqual(['4', '5']);
+    const yTicks = [...host.querySelectorAll('.cs-tick-y')].map((el) => Number(el.textContent?.trim()));
+    expect(Math.min(...yTicks)).toBeLessThanOrEqual(15);
+
+    const changes: Array<ZoomRange | null> = [];
+    const rsHost = mountComp(RangeSlider, {
+      data,
+      step: 1,
+      showReset: false,
+      onZoomChange: (r: ZoomRange | null) => changes.push(r)
+    });
+    const track = rsHost.querySelector<HTMLElement>('.cs-rs-track')!;
+    track.getBoundingClientRect = () => new DOMRect(0, 0, 200, 44);
+    const startHandle = rsHost.querySelector<HTMLButtonElement>('[data-handle="start"]')!;
+    startHandle.dispatchEvent(new PointerEvent('pointerdown', { button: 0, clientX: 0, bubbles: true }));
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX: 74, bubbles: true }));
+    window.dispatchEvent(new PointerEvent('pointerup', { clientX: 74, bubbles: true }));
+    flushSync();
+    const last = changes[changes.length - 1];
+    expect(last).toEqual([3, 6]);
+    expect(rsHost.querySelector('.cs-rs-reset')).toBeNull();
+  });
 });

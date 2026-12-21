@@ -14,41 +14,39 @@ function getNumberFormatter(locale: string, key: string, options: Intl.NumberFor
 }
 
 function formatMinorUnitsCurrency(value: number, currency: string, locale: string): string {
-  const totalCents = Math.trunc(value);
-  const neg = totalCents < 0;
-  const absCents = Math.abs(totalCents);
-  const whole = Math.trunc(absCents / 100);
-  const cents = String(absCents % 100).padStart(2, '0');
-  const fmt = getNumberFormatter(locale, `cur|${currency}|2`, {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
+  const fmt = getNumberFormatter(locale, `cur|${currency}`, { style: 'currency', currency });
+  const d = fmt.resolvedOptions().maximumFractionDigits ?? 2;
+  const total = Math.trunc(value);
+  if (!d) return fmt.format(total);
+  const neg = total < 0;
+  const abs = Math.abs(total);
+  const scale = 10 ** d;
+  const whole = Math.trunc(abs / scale);
+  const frac = String(abs % scale).padStart(d, '0');
   let hasMinus = false;
   let out = '';
   for (const part of fmt.formatToParts(neg ? -whole : whole)) {
     if (part.type === 'minusSign') hasMinus = true;
-    out += part.type === 'fraction' ? cents : part.value;
+    out += part.type === 'fraction' ? frac : part.value;
   }
   return neg && !hasMinus ? `-${out}` : out;
 }
 
 export function formatSI(value: number, decimals = 1): string {
-  if (!Number.isFinite(value)) return '—';
-  const abs = Math.abs(value);
-  const sign = value < 0 ? '-' : '';
-  const fmt = (n: number): string => n.toFixed(decimals).replace(/\.0+$/, '');
-  for (const [m, u] of [
-    [1e12, 'T'],
-    [1e9, 'B'],
-    [1e6, 'M'],
-    [1e3, 'k']
-  ] as const) {
-    if (abs >= m) return `${sign}${fmt(abs / m)}${u}`;
+  if (!isFin(value)) return '—';
+  let v = Math.abs(value);
+  let i = 0;
+  while (v >= 1e3 && i < 4) {
+    v /= 1e3;
+    i++;
   }
-  const f = fmt(abs);
-  return f === '0' ? '0' : `${sign}${f}`;
+  let s = v.toFixed(decimals);
+  if (i < 4 && +s >= 1e3) {
+    s = (v / 1e3).toFixed(decimals);
+    i++;
+  }
+  s = s.replace(/\.0+$/, '');
+  return s === '0' ? '0' : `${value < 0 ? '-' : ''}${s}${i ? 'kMBT'[i - 1] : ''}`;
 }
 
 export function formatValue(value: number | null | undefined, preset: FormatPreset): string {

@@ -59,7 +59,7 @@
       {#snippet children(ctx)}
         {const frame = $derived(buildFrameLayout(ctx, p, meta.lKey, meta.rKey, meta.grid))}
         {const base = $derived(p.buildBase(ctx))}
-        {const hover = $derived(p.buildHover ? p.buildHover(ctx) : {})}
+        {const hover = $derived(p.buildHover?.(ctx) ?? {})}
         {@render divList(base.under ? [...frame.under, ...base.under] : frame.under)}
         {#each frame.axes as ax (ax.c)}
           <div class={ax.c} aria-hidden="true">
@@ -167,7 +167,7 @@
               {#each buildReadout(ctx, p) as tx, ri (ri)}
                 <span>{tx}</span>
               {:else}
-                <span class="cs-ro-m"> Hover chart to inspect </span>
+                <span class="cs-ro-m">Hover chart to inspect</span>
               {/each}
             </div>
           {/if}
@@ -454,21 +454,23 @@
     .cs-td {
       font-weight: 600;
     }
+    .cs-tr,
+    .cs-tn {
+      align-items: center;
+    }
     .cs-th {
       margin-bottom: 4px;
       padding-bottom: 3px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid #ffffff24;
     }
     .cs-tr {
       display: flex;
-      align-items: center;
       justify-content: space-between;
       gap: 14px;
       padding: 1px 0;
     }
     .cs-tn {
       display: inline-flex;
-      align-items: center;
       gap: 6px;
     }
     .cs-sw {
@@ -481,7 +483,7 @@
       opacity: 0.45;
     }
     .cs-tv {
-      background: rgba(255, 255, 255, 0.14);
+      background: #ffffff24;
       padding: 1px 6px;
       border-radius: 3px;
     }

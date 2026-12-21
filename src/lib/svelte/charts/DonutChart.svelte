@@ -160,7 +160,7 @@
           viewBox="0 0 {size} {size}"
           width={size}
           height={size}
-          role="img"
+          role="group"
           aria-label={ariaLabel}
         >
           {#if slices.length === 0}

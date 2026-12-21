@@ -12,10 +12,7 @@ import { createPortalTooltip } from './tooltip.js';
 
 let uid = 0;
 
-const maxNumX = (x: ReadonlyArray<XDatum>): number | null => {
-  const b = minMaxFinite(x.map(toEpochMs));
-  return b ? b[1] : null;
-};
+const maxNumX = (x: ReadonlyArray<XDatum>): number | null => minMaxFinite(x.map(toEpochMs))?.[1] ?? null;
 
 const mkDiv = (className: string): HTMLDivElement =>
   Object.assign(document.createElement('div'), { className, hidden: true });
@@ -43,7 +40,7 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
   let unsub: (() => void) | null = null;
 
   const plotRect = (): DOMRect | null => {
-    const r = plot && plot.getBoundingClientRect();
+    const r = plot?.getBoundingClientRect();
     return r && r.width > 0 ? r : null;
   };
 
@@ -55,14 +52,13 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
 
   const leave = (emit: boolean): void => {
     hide();
-    if (spec.onHover) spec.onHover(null);
-    if (emit && group && group.syncTooltips) group.setCursor(null, id);
+    spec.onHover?.(null);
+    if (emit && group?.syncTooltips) group.setCursor(null, id);
   };
 
   const capture = (rel: boolean, pid: number): void => {
     try {
-      const fn = plot && (rel ? plot.releasePointerCapture : plot.setPointerCapture);
-      if (fn) fn.call(plot, pid);
+      plot?.[rel ? 'releasePointerCapture' : 'setPointerCapture']?.(pid);
     } catch {
       /* Synthetic pointer events may not hold capture. */
     }
@@ -77,15 +73,16 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
   const render = (): void => {
     const active = { ...spec, zoomRange: zoom };
     m = buildPlotLayout(active, width);
-    quad = activeIdx = null;
     quadKey = '';
     el.innerHTML = renderPlotHtml(active, m);
+    el.firstElementChild?.setAttribute('role', 'group');
     plot = el.querySelector('.cs-plot');
     if (plot) {
       cross = mkDiv('cs-crosshair');
       brush = mkDiv('cs-brush');
       plot.append(cross, brush);
     } else cross = brush = null;
+    hide();
   };
 
   const showAt = (idx: number, ctx: TooltipContext, emit: boolean, mx?: number, my?: number): void => {
@@ -96,8 +93,8 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
     cross.style.left = `${xPct}%`;
     cross.hidden = false;
     tip.show(ctx, mx ?? r.left + (xPct / 100) * r.width, my ?? r.top + r.height / 2, spec);
-    if (spec.onHover) spec.onHover(ctx);
-    if (emit && group && group.syncTooltips) group.setCursor(spec.data.x[m.xi[idx]], id);
+    spec.onHover?.(ctx);
+    if (emit && group?.syncTooltips) group.setCursor(spec.data.x[m.xi[idx]], id);
   };
 
   const showSlice = (idx: number, emit: boolean, mx?: number, my?: number): void => {
@@ -112,7 +109,7 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
       return;
     }
     const idx = m.xSc
-      ? bisectNearestX(m.xn, toEpochMs(x), group ? group.tolerance : undefined)
+      ? bisectNearestX(m.xn, toEpochMs(x), group?.tolerance)
       : m.xi.findIndex((i) => String(spec.data.x[i]) === String(x));
     if (idx === null || idx < 0) {
       hide();
@@ -125,15 +122,14 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
     if (dead) return;
     zoom = next && m.xb ? clampZoomRange(next, m.xb) : next;
     render();
-    hide();
-    if (spec.onZoomChange) spec.onZoomChange(zoom);
-    if (emit && group && group.syncZoom) group.setZoom(zoom, id);
+    spec.onZoomChange?.(zoom);
+    if (emit && group?.syncZoom) group.setZoom(zoom, id);
   };
 
   const bindSync = (): void => {
     const s = spec.sync;
     if (s === group) return;
-    if (unsub) unsub();
+    unsub?.();
     unsub = null;
     group = s;
     if (!s) return;
@@ -144,13 +140,11 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
         return;
       }
       const zr = st.zoomRange;
-      if (s.syncZoom && !(zr === zoom || (zr && zoom && zr[0] === zoom[0] && zr[1] === zoom[1]))) {
-        applyZoom(zr, false);
-      }
+      if (s.syncZoom && zr?.join() !== zoom?.join()) applyZoom(zr, false);
       const sx = st.x;
       if (
         s.syncTooltips &&
-        !(sx === lastSyncedX || (sx instanceof Date && lastSyncedX instanceof Date && +sx === +lastSyncedX))
+        (sx instanceof Date && lastSyncedX instanceof Date ? +sx !== +lastSyncedX : sx !== lastSyncedX)
       ) {
         lastSyncedX = sx;
         hoverDatum(sx);
@@ -168,30 +162,30 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
     if (dragStart !== null && brush) {
       const drag = normalizeZoomDrag(dragStart, px, 0);
       if (drag) {
-        const l = Math.max(0, drag[0]);
+        const l = clamp(drag[0], 0, r.width);
         brush.style.left = `${l}px`;
-        brush.style.width = `${Math.max(0, Math.min(r.width, drag[1]) - l)}px`;
+        brush.style.width = `${clamp(drag[1], 0, r.width) - l}px`;
         brush.hidden = false;
       }
       return hide();
     }
     if (spec.hoverMode === 'point') {
       const qk = `${r.width}x${r.height}`;
-      if (!quad || quadKey !== qk) {
+      if (quadKey !== qk) {
         const pts: QuadPoint[] = [];
-        m.sd.forEach(({ ys }, s) => {
-          m.xc.forEach((x, i) => {
-            if (ys[i] !== null) {
-              pts.push({ x: (x / 100) * r.width, y: (ys[i]! / 100) * r.height, seriesIndex: s, pointIndex: i });
+        m.sd.forEach((d, s) => {
+          (d.y1 ?? d.ys).forEach((y, i) => {
+            if (y !== null) {
+              pts.push({ x: (m.xc[i] / 100) * r.width, y: (y / 100) * r.height, seriesIndex: s, pointIndex: i });
             }
           });
         });
         quad = createQuadtree(pts);
         quadKey = qk;
       }
-      const pt = quad.findNearest(px, e.clientY - r.top, undefined, undefined, 28);
+      const pt = quad!.findNearest(px, e.clientY - r.top, undefined, undefined, 28);
       if (!pt) return hide();
-      const ctx = buildPointContext(spec.data.x, m.sd[pt.seriesIndex].s, m.xi[pt.pointIndex], pt.seriesIndex);
+      const ctx = buildPointContext(spec.data.x, m.vis[pt.seriesIndex], m.xi[pt.pointIndex], pt.seriesIndex);
       if (ctx) showAt(pt.pointIndex, ctx, true, e.clientX, e.clientY);
     } else {
       const idx = bisectNearestX(m.xc, (px / r.width) * 100);
@@ -213,8 +207,8 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
     clearBrush();
     const drag = r && m.xb && normalizeZoomDrag(start, e.clientX - r.left, 4);
     if (!drag) return;
-    const u0 = clamp(drag[0] / r.width, 0, 1);
-    const u1 = clamp(drag[1] / r.width, 0, 1);
+    const u = (x: number) => clamp(x / r.width, 0, 1);
+    const [u0, u1] = [u(drag[0]), u(drag[1])];
     if (m.xSc) applyZoom([m.xSc.invert(u0 * 100), m.xSc.invert(u1 * 100)], true);
     else if (m.xi.length > 1) {
       const n = m.xi.length - 1;
@@ -236,7 +230,7 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
       return;
     }
     const last = m.xi.length - 1;
-    if (m.empty || last < 0) return;
+    if (last < 0) return;
     const d = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0;
     const next = d
       ? activeIdx === null
@@ -258,7 +252,7 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
   let ro: ResizeObserver | null = null;
   if (typeof ResizeObserver !== 'undefined') {
     ro = new ResizeObserver((es) => {
-      const nw = Math.round(es[0] ? es[0].contentRect.width : 0);
+      const nw = Math.round(es[0]?.contentRect.width ?? 0);
       if (!dead && nw > 0 && nw !== width) {
         width = nw;
         render();
@@ -266,6 +260,7 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
     });
     ro.observe(el);
   }
+  if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
   render();
   bindSync();
 
@@ -281,7 +276,6 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
       spec = next;
       bindSync();
       render();
-      hide();
     },
     resetZoom(): void {
       if (dead) return;
@@ -294,8 +288,8 @@ export function createChartController(el: HTMLElement, initialSpec: ChartSpec): 
       dead = true;
       clearBrush();
       ac.abort();
-      if (ro) ro.disconnect();
-      if (unsub) unsub();
+      ro?.disconnect();
+      unsub?.();
       unsub = null;
       tip.destroy();
     }

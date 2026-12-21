@@ -20,7 +20,7 @@
 
   const ctx = tryGetChartContext();
   const active = $derived(ctx?.active ?? null);
-  const isOpen = $derived(open !== undefined ? open : active !== null);
+  const isOpen = $derived(open ?? active !== null);
 
   const effectiveAnchor = $derived.by<Rect | null>(() => {
     if (anchor !== undefined) return anchor;
@@ -34,7 +34,6 @@
     };
   });
 
-  const hostEl = $derived(ctx?.plotEl?.closest('.cs-root') ?? ctx?.plotEl ?? null);
   const chartEl = $derived(ctx?.plotEl?.closest('.cs-chart') ?? ctx?.plotEl ?? null);
 </script>
 
@@ -43,7 +42,7 @@
     {id}
     class="cs-tip cs-tooltip {className}"
     role="tooltip"
-    {@attach portalTooltip(hostEl, portalTarget)}
+    {@attach portalTooltip(ctx?.plotEl, portalTarget)}
     {@attach placeAnchorRect(effectiveAnchor, boundary, chartEl, pad)}
   >
     {#if children}
@@ -52,7 +51,7 @@
       {#each active.mode === 'point' ? [active] : active.items as item (item.series.id)}
         <div class="cs-tooltip-row">
           <span>{item.series.label ?? item.series.id}</span>
-          <span>{ctx?.formatTooltipValue ? ctx.formatTooltipValue(item.y, item.series) : item.y}</span>
+          <span>{ctx?.formatTooltipValue?.(item.y, item.series) ?? item.y}</span>
         </div>
       {/each}
     {/if}
@@ -60,7 +59,7 @@
 {/if}
 
 <style>
-  .cs-tooltip-row {
+  :global(.cs-tooltip-row) {
     display: flex;
     justify-content: space-between;
     gap: 12px;

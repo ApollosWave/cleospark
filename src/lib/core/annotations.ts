@@ -1,3 +1,4 @@
+import { isFin } from './num.js';
 import type { AnnotationSpec, XDatum } from './types.js';
 
 export interface VerticalAnnotationPlacement {
@@ -19,7 +20,7 @@ export function assignAnnotationLanes(
   annotations.forEach((a, i) => {
     if (a.kind !== 'vertical') return;
     const xPx = xScale(a.x);
-    if (!Number.isFinite(xPx)) return;
+    if (!isFin(xPx)) return;
     const p: VerticalAnnotationPlacement = {
       index: i,
       xPct: chartWidthPx > 0 ? (xPx / chartWidthPx) * 100 : 0,

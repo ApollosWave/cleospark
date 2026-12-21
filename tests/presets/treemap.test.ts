@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { flushSync, mount, unmount } from 'svelte';
+import { flushSync, mount, tick, unmount } from 'svelte';
 import { createServer } from 'vite';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -259,6 +259,37 @@ describe('TreemapChart.svelte SSR & interactive zoom', () => {
       restoreMotion();
     }
     expect(document.body.querySelector('[role="tooltip"]')).toBeNull();
+  });
+
+  // Failure mode: zooming into a treemap branch detaches the focused tile so Escape stops working for keyboard users.
+  it('moves focus onto a child tile after zoomTo so Escape continues zooming out', async () => {
+    const restoreMotion = stubReducedMotion(true);
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const handle = mount(TreemapChart, { target: host, props: { data: sampleTree, duration: 0 } });
+    flushSync();
+
+    try {
+      const engTile = host.querySelector<HTMLButtonElement>('[data-node-id="eng"]')!;
+      engTile.focus();
+      expect(document.activeElement).toBe(engTile);
+      engTile.click();
+      flushSync();
+      await tick();
+
+      const active = document.activeElement as HTMLElement | null;
+      expect(active?.classList.contains('cs-treemap-tile')).toBe(true);
+      expect(host.contains(active)).toBe(true);
+
+      active!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      flushSync();
+      expect([...host.querySelectorAll('[data-crumb-id]')].map((el) => el.getAttribute('data-crumb-id'))).toEqual([
+        'root'
+      ]);
+    } finally {
+      unmount(handle);
+      restoreMotion();
+    }
   });
 });
 

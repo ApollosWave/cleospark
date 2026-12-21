@@ -103,7 +103,8 @@ export function semiGaugeArc(
   cy = 0
 ): { track: string; fill: string; ratio: number } {
   const span = max - min;
-  const ratio = span === 0 ? 0 : Math.max(0, Math.min(1, (value - min) / span));
+  const raw = span === 0 ? 0 : (value - min) / span;
+  const ratio = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0;
   const sx = cx - radius;
   const exTrack = cx + radius;
   const track = `M ${fmt(sx)} ${fmt(cy)} A ${fmt(radius)} ${fmt(radius)} 0 0 1 ${fmt(exTrack)} ${fmt(cy)}`;
@@ -122,7 +123,8 @@ export function ringArc(
   cx = 0,
   cy = 0
 ): { track: string; fill: string; ratio: number } {
-  const ratio = max <= 0 ? 0 : Math.max(0, Math.min(1, value / max));
+  const raw = max <= 0 ? 0 : value / max;
+  const ratio = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0;
   const topY = cy - radius;
   const botY = cy + radius;
   const full =

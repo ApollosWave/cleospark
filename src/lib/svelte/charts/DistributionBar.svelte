@@ -76,7 +76,12 @@
   }
 </script>
 
-<div class="cs-root cs-dist-bar {className}" role="img" aria-label={ariaLabel} aria-busy={loading ? 'true' : undefined}>
+<div
+  class="cs-root cs-dist-bar {className}"
+  role="group"
+  aria-label={ariaLabel}
+  aria-busy={loading ? 'true' : undefined}
+>
   {#if loading}
     <div class="cs-dist-track cs-dist-loading" style="height: {height}px"></div>
   {:else if empty && layout.total === 0 && layout.markerPct === null}

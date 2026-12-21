@@ -56,7 +56,9 @@
 
   const lay = $derived(computePhaseLayout(phases, { afterValue, afterLabel, max, tickCount }));
   const fmt = (v: number): string => formatPhaseValue(v, unit, formatValue);
-  const deltaText = $derived(lay.delta === null ? '' : `${lay.delta > 0 ? '+' : '-'}${fmt(Math.abs(lay.delta))}`);
+  const deltaText = $derived(
+    lay.delta === null ? '' : `${lay.delta > 0 ? '+' : lay.delta < 0 ? '-' : ''}${fmt(Math.abs(lay.delta))}`
+  );
 
   const anchorFrom = (e: PointerEvent, el: Element): Rect =>
     e.clientX || e.clientY
@@ -192,7 +194,7 @@
     </div>
 
     <div class="cs-phase-axis" aria-hidden="true">
-      {#each lay.ticks as tick, idx (tick)}
+      {#each lay.ticks as tick, idx (idx)}
         <span class="cs-phase-tick" style="left: {lay.pct(tick)}%">
           <span class="cs-phase-tick-mark"></span>
           <span class="cs-phase-tick-text">{formatPhaseTick(tick, idx === lay.ticks.length - 1, unit)}</span>

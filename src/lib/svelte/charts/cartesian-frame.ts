@@ -125,7 +125,7 @@ export function buildFrameLayout(
     const a = clamp(sc(z.from), 0, 100);
     const b = clamp(sc(z.to), 0, 100);
     const sz = Math.abs(b - a);
-    if (!Number.isFinite(sz) || sz <= 0) return;
+    if (!isFin(sz) || sz <= 0) return;
     under.push({
       c: `cs-zone cs-p cs-pe ${isX ? 'cs-y' : 'cs-x'}`,
       s: `${isX ? 'left' : 'top'}:${Math.min(a, b)}%;${isX ? 'width' : 'height'}:${sz}%`,
@@ -148,7 +148,7 @@ export function buildFrameLayout(
       (ctx.xScaleType === 'linear' &&
         ctx.xNums.length > 0 &&
         ctx.xNums.every(Number.isInteger) &&
-        Math.abs(d1 - d0) >= 3);
+        Math.abs(d1 - d0) >= 1);
     if (isInt && xt.length) {
       const ints = xt.filter(Number.isInteger);
       xt = ints.length >= 2 ? ints : [...new Set(xt.map(Math.round))].filter((t) => t >= d0 && t <= d1);
@@ -170,26 +170,23 @@ export function buildFrameLayout(
   }
 
   const fX = (t: number) =>
-    p.xAxis?.format
-      ? p.xAxis.format(t)
-      : p.formatX
-        ? p.formatX(t)
-        : ctx.xScaleType === 'time'
-          ? formatUtcTick(t, ctx.xDomain[1] - ctx.xDomain[0], ctx.locale, ctx.timeZone)
-          : ctx.xScaleType === 'band'
-            ? String(ctx.data.x[Math.round(t)] ?? '')
-            : fmtN(t, ctx.locale);
+    (p.xAxis?.format ?? p.formatX)?.(t) ??
+    (ctx.xScaleType === 'time'
+      ? formatUtcTick(t, d1 - d0, ctx.locale, ctx.timeZone)
+      : ctx.xScaleType === 'band'
+        ? String(ctx.data.x[Math.round(t)] ?? '')
+        : fmtN(t, ctx.locale));
   const mkY = (side: string, k?: string, fmt?: (v: number) => string, lbl?: string): AxisModel => {
     const cfg = yCfg(k);
     const sc = ctx.getYScale(k);
     const list = k === lKey ? lTicks : yList(k);
     const marks = Boolean(cfg?.tickMarks || list.some((t) => typeof t !== 'number' && t.color));
     const ticks = list.map((t) => {
-      const v = typeof t === 'number' ? t : t.value;
+      const v = tVal(t);
       const o = typeof t === 'number' ? null : t;
       return {
         s: `top:${sc(v)}%${o?.color ? `;--m:${safeCol(o.color, 'var(--cs-text)')}` : ''}`,
-        v: o?.label ?? (fmt ? fmt(v) : fmtN(v, ctx.locale))
+        v: o?.label ?? fmt?.(v) ?? fmtN(v, ctx.locale)
       };
     });
     return {
@@ -226,7 +223,7 @@ export function buildFrameLayout(
     if (a.kind !== 'sloped') return;
     const sc = ctx.getYScale(a.yAxisId);
     const [x1, y1, x2, y2] = [xPos(a.x1), sc(a.y1), xPos(a.x2), sc(a.y2)];
-    if (Number.isFinite(x1 + y1 + x2 + y2)) {
+    if (isFin(x1 + y1 + x2 + y2)) {
       sloped.push({
         key: `sl-${i}`,
         cls: 'cs-sloped',
@@ -249,7 +246,7 @@ export function buildFrameLayout(
     if (t.style === 'none') return;
     const isX = t.axis === 'x';
     const pos = isX ? ctx.xScale(t.value) : ctx.getYScale(t.yAxisId)(t.value);
-    if (!Number.isFinite(pos) || pos < -0.5 || pos > 100.5) return;
+    if (!isFin(pos) || pos < -0.5 || pos > 100.5) return;
     const cl = safeCol(t.color, 'var(--cs-warn)');
     const side = isX ? 'left' : 'top';
     over.push({
@@ -295,31 +292,33 @@ export function buildHoverDivs(ctx: ChartContext, p: FrameLayoutOpts, hover: Plo
 
 export function buildTipRows(ctx: ChartContext, p: FrameLayoutOpts, a: TooltipContext): TipRow[] {
   const rows: TipRow[] = [{ c: 'cs-th', l: p.formatX ? p.formatX(a.x) : String(a.x) }];
-  const push = (s: SeriesSpec, y: number, idx: number, cmp?: number | null, dPct?: number | null) => {
+  for (const it of a.mode === 'point' ? [a] : a.items) {
+    const s = it.series;
     const st = `background:${seriesStroke(ctx, s)}`;
     const fv = (v: number) => formatTipVal(p, v, s);
     const fc = s.forecastFrom ?? p.forecastFrom;
     rows.push({
       c: 'cs-tr',
-      l: (s.label ?? s.id) + (fc !== undefined && idx >= fc ? ' (forecast)' : ''),
-      v: fv(y),
+      l: (s.label ?? s.id) + (fc !== undefined && it.pointIndex >= fc ? ' (forecast)' : ''),
+      v: fv(it.y),
       sw: 'cs-sw',
       st
     });
-    const lo = s.bandLower?.[idx];
-    const hi = s.bandUpper?.[idx];
+    const lo = s.bandLower?.[it.pointIndex];
+    const hi = s.bandUpper?.[it.pointIndex];
     if (isFin(lo) && isFin(hi)) rows.push({ c: 'cs-td', l: `${s.bandLabel ?? 'Range'}: ${fv(lo)}–${fv(hi)}` });
-    if (cmp != null) {
+    if (it.comparison != null) {
+      const dPct = it.deltaPct;
       if (dPct != null) {
-        const dc = dPct > 0 ? ' cs-td-u' : dPct < 0 ? ' cs-td-d' : '';
-        rows.push({ c: `cs-td${dc}`, l: `${formatDelta(dPct, 1)} vs prior` });
+        rows.push({
+          c: `cs-td${dPct > 0 ? ' cs-td-u' : dPct < 0 ? ' cs-td-d' : ''}`,
+          l: `${formatDelta(dPct, 1)} vs prior`
+        });
       }
-      rows.push({ c: 'cs-tr cs-tm', l: s.comparisonLabel ?? 'Prior', v: fv(cmp), sw: 'cs-sw cs-sw-d', st });
+      rows.push({ c: 'cs-tr cs-tm', l: s.comparisonLabel ?? 'Prior', v: fv(it.comparison), sw: 'cs-sw cs-sw-d', st });
     }
-  };
-  if (a.mode === 'point') push(a.series, a.y, a.pointIndex, a.comparison, a.deltaPct);
-  else {
-    for (const it of a.items) push(it.series, it.y, it.pointIndex, it.comparison, it.deltaPct);
+  }
+  if (a.mode === 'slice') {
     for (const m of a.missing) rows.push({ c: 'cs-tr cs-tm', l: m, v: 'no measured value' });
   }
   return rows;
