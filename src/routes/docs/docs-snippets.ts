@@ -45,7 +45,7 @@ export const TOC_ITEMS: ReadonlyArray<readonly [id: string, label: string]> = [
   ['accessibility', 'Accessibility and UTC']
 ];
 
-const RELEASE_TGZ = 'https://github.com/ApollosWave/cleospark/releases/download/v0.1.4/cleospark-0.1.4.tgz';
+const RELEASE_TGZ = 'https://github.com/ApollosWave/cleospark/releases/download/v0.1.5/cleospark-0.1.5.tgz';
 export const INSTALL_CMD = `npm install ${RELEASE_TGZ}`;
 
 export const QUICK_START_TABS: readonly QuickStartTab[] = [

@@ -7,8 +7,6 @@
     showPareto: boolean;
     paretoLabel: string;
     paretoColor: string;
-    focusedFamily: string | null;
-    familyColor?: string;
     groups: ReadonlyArray<ScatterGroupItem>;
     showLegend: boolean;
     activeGroup: string | null;
@@ -21,8 +19,6 @@
     showPareto,
     paretoLabel,
     paretoColor,
-    focusedFamily,
-    familyColor,
     groups,
     showLegend,
     activeGroup,
@@ -33,7 +29,7 @@
   const legendTraj = $derived(trajectories.filter((t) => t.label));
 </script>
 
-{#if legendZones.length > 0 || legendTraj.length > 0 || showPareto || (focusedFamily && familyColor)}
+{#if legendZones.length > 0 || legendTraj.length > 0 || showPareto}
   <div class="cs-sc-keys">
     {#each legendZones as z, zi (zi)}
       <span class="cs-sc-key">
@@ -53,12 +49,6 @@
         {tr.label}
       </span>
     {/each}
-    {#if focusedFamily && familyColor}
-      <span class="cs-sc-key">
-        <span class="cs-sc-fline" style="background: {familyColor}"></span>
-        {focusedFamily}
-      </span>
-    {/if}
     {#if showPareto}
       <span class="cs-sc-key">
         <span class="cs-sc-pline" style="border-top-color: {paretoColor}"></span>
@@ -124,11 +114,6 @@
     height: 11px;
     border-radius: 2px;
     border: 1px solid var(--cs-good, #10b981);
-  }
-  .cs-sc-fline {
-    width: 14px;
-    height: 2px;
-    border-radius: 1px;
   }
   .cs-sc-pline {
     width: 18px;

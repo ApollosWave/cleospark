@@ -207,4 +207,34 @@ describe('ScatterChart target zones, permanent trajectories, marker shapes, and 
     expect(svg).toContain('&lt;script&gt;evil()&lt;/script&gt;');
     expect(svg).not.toContain('<script>');
   });
+
+  // Failure mode: Svelte ScatterChart injects a dynamic family item into .cs-sc-keys above the plot on hover, wrapping the bar and shifting the chart under the cursor.
+  it('keeps .cs-sc-keys static on point hover and activeFamily changes (zero hover CLS)', () => {
+    const host = mountScatter({
+      points: [
+        ...SAMPLE_POINTS,
+        { id: 'solo', label: 'MiniCPM5-1B', x: 1.0, y: 40, family: 'MiniCPM5', color: '#a855f7' }
+      ],
+      xScale: 'log',
+      pareto: { xGoal: 'min', yGoal: 'max', label: 'Pareto frontier' },
+      zones: SAMPLE_ZONES
+    });
+
+    const keysEl = host.querySelector<HTMLElement>('.cs-sc-keys')!;
+    const countBefore = keysEl.querySelectorAll('.cs-sc-key').length;
+    const textBefore = keysEl.textContent;
+
+    const solo = host.querySelector<SVGElement>('[data-id="solo"]')!;
+    solo.dispatchEvent(new PointerEvent('pointerenter', { clientX: 80, clientY: 80 }));
+    flushSync();
+    expect(keysEl.querySelectorAll('.cs-sc-key')).toHaveLength(countBefore);
+    expect(keysEl.textContent).toBe(textBefore);
+
+    const tgt2 = host.querySelector<SVGElement>('[data-id="tgt-2"]')!;
+    tgt2.dispatchEvent(new PointerEvent('pointerenter', { clientX: 120, clientY: 90 }));
+    flushSync();
+    expect(keysEl.querySelectorAll('.cs-sc-key')).toHaveLength(countBefore);
+    expect(keysEl.textContent).toBe(textBefore);
+    expect(host.querySelector('polyline.cs-sc-family')).not.toBeNull();
+  });
 });

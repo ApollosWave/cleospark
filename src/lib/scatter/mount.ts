@@ -154,16 +154,6 @@ export function mountScatter(el: HTMLElement, init: MountScatterOptions): Scatte
       refs.famLine.setAttribute('stroke', famEntry.color);
       refs.famLine.style.display = '';
     } else refs.famLine.style.display = 'none';
-    if (f.fam && famEntry) {
-      const sw = refs.famKey.firstElementChild as HTMLElement | null;
-      if (sw) sw.style.background = famEntry.color;
-      if (refs.famKey.lastChild) refs.famKey.lastChild.textContent = f.fam;
-      refs.famKey.hidden = false;
-      refs.keys.hidden = false;
-    } else {
-      refs.famKey.hidden = true;
-      refs.keys.hidden = !refs.keys.dataset.hasStatic;
-    }
   };
 
   const syncVisual = (): void => {

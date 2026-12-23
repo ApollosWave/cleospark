@@ -40,8 +40,6 @@ export interface ScatterDomRefs {
   root: HTMLDivElement;
   plot: HTMLDivElement;
   svg: SVGSVGElement;
-  keys: HTMLDivElement;
-  famKey: HTMLSpanElement;
   paretoLine: SVGPolylineElement | null;
   famLine: SVGPolylineElement;
   ptEls: Map<string, SVGElement>;
@@ -70,11 +68,13 @@ function buildKeyBar(
   opts: MountScatterOptions,
   pLabel: string,
   pColor: string
-): { keys: HTMLDivElement; famKey: HTMLSpanElement } {
-  const keys = hEl(doc, 'div', 'cs-sc-keys');
+): HTMLDivElement | null {
   const lZones = layout.zones.filter((z) => z.label && z.labelPosition === 'legend');
   const lTraj = layout.trajectories.filter((t) => t.label);
   const hasPareto = Boolean(opts.pareto && layout.paretoPath);
+  if (lZones.length === 0 && lTraj.length === 0 && !hasPareto) return null;
+
+  const keys = hEl(doc, 'div', 'cs-sc-keys');
   for (const z of lZones) {
     const item = hEl(doc, 'span', 'cs-sc-key');
     const box = hEl(doc, 'span', 'cs-sc-qbox');
@@ -91,10 +91,6 @@ function buildKeyBar(
     item.append(ln, doc.createTextNode(tr.label));
     keys.append(item);
   }
-  const famKey = hEl(doc, 'span', 'cs-sc-key');
-  famKey.hidden = true;
-  famKey.append(hEl(doc, 'span', 'cs-sc-fline'), doc.createTextNode(''));
-  keys.append(famKey);
   if (hasPareto) {
     const item = hEl(doc, 'span', 'cs-sc-key');
     const ln = hEl(doc, 'span', 'cs-sc-pline');
@@ -102,10 +98,7 @@ function buildKeyBar(
     item.append(ln, doc.createTextNode(pLabel));
     keys.append(item);
   }
-  const hasStatic = lZones.length > 0 || lTraj.length > 0 || hasPareto;
-  if (hasStatic) keys.dataset.hasStatic = '1';
-  keys.hidden = !hasStatic;
-  return { keys, famKey };
+  return keys;
 }
 
 function appendZonesAndGrid(
@@ -171,8 +164,8 @@ export function buildScatterDom(
   const pObj = typeof opts.pareto === 'object' ? opts.pareto : null;
   const pLabel = pObj?.label || 'Pareto line';
   const pColor = pObj?.color ? safeColor(pObj.color, 'var(--cs-text, #0f172a)') : 'var(--cs-text, #0f172a)';
-  const { keys, famKey } = buildKeyBar(doc, layout, opts, pLabel, pColor);
-  root.append(keys);
+  const keys = buildKeyBar(doc, layout, opts, pLabel, pColor);
+  if (keys) root.append(keys);
 
   const legBtns = new Map<string, HTMLButtonElement>();
   if (opts.showLegend !== false && layout.groups.length > 0) {
@@ -319,7 +312,7 @@ export function buildScatterDom(
   plot.append(ay, ax);
   frame.append(plot);
   root.append(frame);
-  return { root, plot, svg, keys, famKey, paretoLine, famLine, ptEls, lblEls, trajEls, legBtns };
+  return { root, plot, svg, paretoLine, famLine, ptEls, lblEls, trajEls, legBtns };
 }
 
 export function fillScatterTip(

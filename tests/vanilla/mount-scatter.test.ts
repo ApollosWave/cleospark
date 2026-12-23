@@ -261,4 +261,44 @@ describe('mountScatter vanilla controller', () => {
       globalThis.ResizeObserver = origRO;
     }
   });
+
+  // Failure mode: hovering a point with a family injects/unhides an item in .cs-sc-keys above the plot, wrapping the bar and causing CLS under the cursor.
+  it('never mutates .cs-sc-keys above the plot on point hover or family focus (zero hover CLS)', () => {
+    const withKeys = document.body.appendChild(document.createElement('div'));
+    const h1 = mountScatter(withKeys, {
+      points: [...POINTS, { id: 'solo', label: 'MiniCPM5-1B', x: 1.0, y: 40, family: 'MiniCPM5', color: '#a855f7' }],
+      xScale: 'log',
+      pareto: { xGoal: 'min', yGoal: 'max', label: 'Pareto frontier' },
+      zones: ZONES
+    });
+    handles.push(h1);
+
+    const keysEl = withKeys.querySelector<HTMLElement>('.cs-sc-keys')!;
+    const htmlBefore = keysEl.innerHTML;
+    const countBefore = keysEl.querySelectorAll('.cs-sc-key').length;
+
+    // Hovering a 1-point family must not add a key item or show a family line.
+    const solo = withKeys.querySelector<SVGElement>('[data-id="solo"]')!;
+    solo.dispatchEvent(new PointerEvent('pointerenter', { clientX: 80, clientY: 80 }));
+    expect(keysEl.innerHTML).toBe(htmlBefore);
+    expect(keysEl.querySelectorAll('.cs-sc-key')).toHaveLength(countBefore);
+    expect(withKeys.querySelector<SVGElement>('polyline.cs-sc-family')?.style.display).toBe('none');
+
+    // Hovering a multi-point family draws the connecting polyline without mutating .cs-sc-keys.
+    const tgt2 = withKeys.querySelector<SVGElement>('[data-id="tgt-2"]')!;
+    tgt2.dispatchEvent(new PointerEvent('pointerenter', { clientX: 120, clientY: 90 }));
+    expect(keysEl.innerHTML).toBe(htmlBefore);
+    expect(keysEl.querySelectorAll('.cs-sc-key')).toHaveLength(countBefore);
+    expect(withKeys.querySelector<SVGElement>('polyline.cs-sc-family')?.style.display).toBe('');
+
+    // When no static keys exist, hovering a family point must not create/unhide .cs-sc-keys either.
+    const noKeys = document.body.appendChild(document.createElement('div'));
+    const h2 = mountScatter(noKeys, { points: POINTS, xScale: 'log' });
+    handles.push(h2);
+    expect(noKeys.querySelector('.cs-sc-keys')).toBeNull();
+    noKeys
+      .querySelector<SVGElement>('[data-id="tgt-2"]')!
+      .dispatchEvent(new PointerEvent('pointerenter', { clientX: 120, clientY: 90 }));
+    expect(noKeys.querySelector('.cs-sc-keys')).toBeNull();
+  });
 });

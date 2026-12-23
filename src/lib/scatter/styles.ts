@@ -13,7 +13,6 @@ const SCATTER_CSS = [
   '.cs-sc-leg-btn.is-active{font-weight:600;background:var(--cs-surface,#f8fafc)}',
   '.cs-sc-leg-btn.is-dim{opacity:.42}',
   '.cs-sc-qbox{width:11px;height:11px;border-radius:2px;border:1px solid var(--cs-good,#10b981)}',
-  '.cs-sc-fline{width:14px;height:2px;border-radius:1px}',
   '.cs-sc-pline{width:18px;border-top:2px dotted var(--cs-text,#0f172a)}',
   '.cs-sc-tline{width:18px}',
   '.cs-sc-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}',

@@ -273,8 +273,6 @@
       showPareto={Boolean(pareto && layout.paretoPath)}
       {paretoLabel}
       {paretoColor}
-      {focusedFamily}
-      familyColor={activeFamEntry?.color}
       groups={layout.groups}
       {showLegend}
       activeGroup={focusedGroup}
