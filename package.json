@@ -1,6 +1,6 @@
 {
   "name": "cleospark",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "description": "Zero-dependency, SSR-first charting library for vanilla JS, SSR, and Svelte 5.",
   "author": "ApollosWave LLC",
   "license": "BSD-3-Clause",
@@ -75,6 +75,10 @@
     "./radar": {
       "types": "./dist/radar/index.d.ts",
       "default": "./dist/radar/index.js"
+    },
+    "./flame": {
+      "types": "./dist/flame/index.d.ts",
+      "default": "./dist/flame/index.js"
     },
     "./svelte/primitives": {
       "types": "./dist/svelte/primitives/index.d.ts",
@@ -210,6 +214,11 @@
       "types": "./dist/svelte/charts/RadarChart.svelte.d.ts",
       "svelte": "./dist/svelte/charts/RadarChart.svelte",
       "default": "./dist/svelte/charts/RadarChart.svelte"
+    },
+    "./svelte/flame": {
+      "types": "./dist/svelte/charts/FlameGraph.svelte.d.ts",
+      "svelte": "./dist/svelte/charts/FlameGraph.svelte",
+      "default": "./dist/svelte/charts/FlameGraph.svelte"
     },
     "./svelte/tooltip": {
       "types": "./dist/svelte/Tooltip.svelte.d.ts",

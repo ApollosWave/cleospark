@@ -34,11 +34,11 @@ Live demo and API docs: [cleospark.pages.dev](https://cleospark.pages.dev/) (LLM
 Install the prebuilt tarball directly from GitHub Releases (works with `bun`, `npm`, `pnpm`, and `yarn` with no build step):
 
 ```bash
-bun add https://github.com/ApollosWave/cleospark/releases/download/v0.1.5/cleospark-0.1.5.tgz
+bun add https://github.com/ApollosWave/cleospark/releases/download/v0.2.0/cleospark-0.2.0.tgz
 ```
 
 ```bash
-npm install https://github.com/ApollosWave/cleospark/releases/download/v0.1.5/cleospark-0.1.5.tgz
+npm install https://github.com/ApollosWave/cleospark/releases/download/v0.2.0/cleospark-0.2.0.tgz
 ```
 
 Import the stylesheet once at your app root:
@@ -164,6 +164,7 @@ Exact subpaths come from `package.json`. CI caps below are enforced by `bun run 
 | `cleospark/lineage`                   | Staged lineage DAG layout and SVG renderer                             | CI-enforced: `<= 3.2 KB` (`3,277 B`)                                                       |
 | `cleospark/scatter`                   | Pareto frontier math, log scatter layout, and standalone SVG renderer  | CI-enforced: `<= 4.0 KB` (`4,096 B`)                                                       |
 | `cleospark/radar`                     | Polar radar math and standalone SVG renderer                           | CI-enforced: `<= 2.0 KB` (`2,048 B`)                                                       |
+| `cleospark/flame`                     | Folded-stack parser, SSR icicle/flame renderer, and `mountFlameGraph`  | CI-enforced: `<= 4.5 KB` SSR/parser/layout (`<= 10 KB` with `mountFlameGraph`)             |
 | `cleospark/svelte/primitives`         | Headless Svelte 5 composition primitives                               | CI-enforced: `<= 12 KB` (`12,288 B`) minimal composable line chart + Tooltip + `theme.css` |
 | `cleospark/svelte/line`               | `LineChart` (multi-series, comparison, spaghetti, stats)               | CI-enforced: `<= 19 KB` (`19,456 B`) with Tooltip + Legend + `theme.css`                   |
 | `cleospark/svelte/combo`              | `ComboChart` (dual-Y, zones, thresholds, annotations)                  | CI-enforced: `<= 18 KB` (`18,432 B`) with Tooltip + Legend + `theme.css`                   |
@@ -191,6 +192,7 @@ Exact subpaths come from `package.json`. CI caps below are enforced by `bun run 
 | `cleospark/svelte/lineage`            | `LineageGraph` (staged pipeline cards with ancestry tracing)           | CI-enforced: `<= 9.0 KB` (`9,216 B`) with CSS + `theme.css`                                |
 | `cleospark/svelte/scatter`            | `ScatterChart` (log scales, Pareto frontier, quadrant, family paths)   | Not gated standalone                                                                       |
 | `cleospark/svelte/radar`              | `RadarChart` (concentric rings, radial spokes, dense-series highlight) | Not gated standalone                                                                       |
+| `cleospark/svelte/flame`              | `FlameGraph` (icicle, flame, self/total table, sandwich, regex search) | CI-enforced: `<= 11 KB` (`11,264 B`) with CSS + `theme.css`                                |
 | `cleospark/svelte/tooltip`            | `Tooltip` (context or standalone portal)                               | Not gated standalone (measured inside `svelte/line` and `svelte/combo`)                    |
 | `cleospark/svelte/legend`             | `Legend`                                                               | Not gated standalone (measured inside `svelte/line` and `svelte/combo`)                    |
 | `cleospark/svelte/readout`            | `ReadoutBar`                                                           | Not gated standalone                                                                       |

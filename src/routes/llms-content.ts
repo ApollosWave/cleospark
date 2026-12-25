@@ -307,6 +307,17 @@ export function buildLlmsFull(): string {
     C.CHART_SNIPPETS.treemap,
     '```',
     '',
+    '### FlameGraph (Profiling Icicle, Flame, Table, Sandwich)',
+    '',
+    mdTable(
+      ['Option', 'Behavior'],
+      C.FLAME_ROWS.map(([k, v]) => [`\`${k}\``, v])
+    ),
+    '',
+    '```ts',
+    C.CHART_SNIPPETS.flame,
+    '```',
+    '',
     '### CohortPyramid (Spring-Animated Scrubber)',
     '',
     '```svelte',

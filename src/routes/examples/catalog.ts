@@ -159,9 +159,9 @@ export const EXAMPLES: ReadonlyArray<ExampleEntry> = [
     num: 16,
     slug: 'trace-geo',
     group: 'Commerce, Flows and Maps',
-    title: 'Trace Waterfall and World Map',
-    summary: 'Collapsible request trace span waterfall paired with a pre-projected SVG world map.',
-    subpath: 'cleospark/svelte/trace'
+    title: 'Flame Graph, Trace Waterfall and Map',
+    summary: 'Interactive CPU flame graph with request trace spans and a world map.',
+    subpath: 'cleospark/svelte/flame'
   }
 ];
 

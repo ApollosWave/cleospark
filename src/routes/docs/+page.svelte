@@ -222,6 +222,8 @@
       )}
       {@render refTable(C.TREEMAP_ROWS)}
       {@render codeBlock('treemap-api', 'TreemapChart nested depth and hatching', C.CHART_SNIPPETS.treemap)}
+      {@render refTable(C.FLAME_ROWS)}
+      {@render codeBlock('flame-api', 'FlameGraph SSR and interactive profiling', C.CHART_SNIPPETS.flame)}
       {@render codeBlock('pyramid-api', 'CohortPyramid stacked and pinned cohort', C.CHART_SNIPPETS.pyramid)}
     </section>
 

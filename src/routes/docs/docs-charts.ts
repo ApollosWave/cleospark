@@ -16,6 +16,20 @@ export const TREEMAP_ROWS: readonly RefRow[] = [
   ['onSelect / tooltip', 'Fires on click/zoom and lets you override the portaled tooltip with a snippet.']
 ];
 
+export const FLAME_ROWS: readonly RefRow[] = [
+  [
+    "view ('icicle' | 'flame' | 'table' | 'sandwich')",
+    'Top-down icicle default, inverted flame, sortable table, or callers/callees sandwich.'
+  ],
+  [
+    "colorMode ('monochrome' | 'module' | 'self-heat' | 'diff')",
+    'Calm monochrome slate default with optional module, self-time heat, or diff shading.'
+  ],
+  ['parseFoldedStacks(text)', 'Parses Brendan Gregg folded stacks (vernier, stackprof, samply, perf, inferno).'],
+  ['minWidthPct (default 0.15)', 'Prunes sub-pixel frames so 20k+ frame profiles lay out in under 10 ms.'],
+  ['--cs-flame-root / --cs-flame-bar', 'Light and dark monochrome flame tokens (zero gradients, zero drop shadows).']
+];
+
 export const CHART_SNIPPETS = {
   forecast: `<LineChart
   data={{
@@ -151,5 +165,22 @@ export const CHART_SNIPPETS = {
   groupBLabel="Enterprise"
   formatAge={(a, z) => (z ? 'New' : \`\${a} yr\`)}
   formatY={(v) => \`$\${(v / 1000).toFixed(0)}k\`}
-/>`
+/>`,
+  flame: `// Vanilla JS & Zero-JS SSR (cleospark/flame)
+import { mountFlameGraph, parseFoldedStacks, renderFlameGraph } from 'cleospark/flame';
+
+const root = parseFoldedStacks(\`
+  worker_run;handle_request;db_query 42
+  worker_run;handle_request;render_json 18
+  worker_run;gc_sweep 9
+\`);
+
+const html = renderFlameGraph(root, { unit: 'ms', colorMode: 'monochrome' });
+const handle = mountFlameGraph(document.getElementById('profile')!, root, { unit: 'ms' });
+handle.setQuery('db_query');
+handle.setView('sandwich');
+
+// Svelte 5 (cleospark/svelte/flame)
+// import FlameGraph from 'cleospark/svelte/flame';
+// <FlameGraph data={root} bind:view bind:focusId bind:query colorMode="monochrome" unit="ms" />`
 } as const;

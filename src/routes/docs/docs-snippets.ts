@@ -45,7 +45,7 @@ export const TOC_ITEMS: ReadonlyArray<readonly [id: string, label: string]> = [
   ['accessibility', 'Accessibility and UTC']
 ];
 
-const RELEASE_TGZ = 'https://github.com/ApollosWave/cleospark/releases/download/v0.1.5/cleospark-0.1.5.tgz';
+const RELEASE_TGZ = 'https://github.com/ApollosWave/cleospark/releases/download/v0.2.0/cleospark-0.2.0.tgz';
 export const INSTALL_CMD = `npm install ${RELEASE_TGZ}`;
 
 export const QUICK_START_TABS: readonly QuickStartTab[] = [
@@ -151,7 +151,11 @@ export const SUBPATH_GROUPS: ReadonlyArray<{ title: string; rows: readonly Subpa
       sub('cleospark/lineage', 'Staged pipeline lineage DAG layout and SVG renderer'),
       sub('cleospark/trace', 'HTML/CSS request trace waterfall renderer'),
       sub('cleospark/scatter', 'Pareto math, log scatter layout, renderScatterSVG, and mountScatter'),
-      sub('cleospark/radar', 'Polar radar polygon math and standalone SVG renderer')
+      sub('cleospark/radar', 'Polar radar polygon math and standalone SVG renderer'),
+      sub(
+        'cleospark/flame',
+        'renderFlameGraph + parseFoldedStacks + layoutFlame (<= 4.5 KB SSR; mountFlameGraph <= 10 KB)'
+      )
     ]
   },
   {
@@ -187,6 +191,7 @@ export const SUBPATH_GROUPS: ReadonlyArray<{ title: string; rows: readonly Subpa
       sub('cleospark/svelte/bar', 'BarChart with 9 modes, per-bar color/pattern, shade stacks, oblique ticks'),
       sub('cleospark/svelte/scatter', 'ScatterChart with log scales, Pareto frontier, quadrant, family lines'),
       sub('cleospark/svelte/radar', 'RadarChart spider chart with concentric rings and dense-series highlight'),
+      sub('cleospark/svelte/flame', 'FlameGraph icicle, flame, table, and sandwich profiling views'),
       sub('cleospark/svelte/cohort-pyramid', 'CohortPyramid spring-animated cohort scrubber with pinning'),
       sub('cleospark/svelte/tooltip', 'Portaled Tooltip component (context or standalone anchor)'),
       sub('cleospark/svelte/legend', 'Legend series toggle with click to hide and Shift+click to solo'),

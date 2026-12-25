@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-25",
   "environment": {
     "cpu": "Apple M1 Max",
     "platform": "darwin-arm64",
@@ -153,6 +153,30 @@
       "note": "renderScatterSVG"
     },
     {
+      "name": "flame-standalone",
+      "subpath": "cleospark/flame",
+      "jsBytes": 4372,
+      "cssBytes": 0,
+      "themeBytes": 0,
+      "assetBytes": 0,
+      "totalBytes": 4372,
+      "limitBytes": 4608,
+      "over": false,
+      "note": "renderFlameGraph + parseFoldedStacks + layoutFlame (SSR, 0 DOM refs)"
+    },
+    {
+      "name": "flame-interactive",
+      "subpath": "cleospark/flame",
+      "jsBytes": 9250,
+      "cssBytes": 0,
+      "themeBytes": 0,
+      "assetBytes": 0,
+      "totalBytes": 9250,
+      "limitBytes": 10240,
+      "over": false,
+      "note": "mountFlameGraph (icicle/flame/table/sandwich + zoom + search + tooltip)"
+    },
+    {
       "name": "map-world-110m",
       "subpath": "cleospark/map/world-110m.json",
       "jsBytes": 0,
@@ -271,6 +295,18 @@
       "limitBytes": 10240,
       "over": false,
       "note": "TreemapChart + CSS + theme.css"
+    },
+    {
+      "name": "svelte-flame",
+      "subpath": "cleospark/svelte/flame",
+      "jsBytes": 9896,
+      "cssBytes": 0,
+      "themeBytes": 815,
+      "assetBytes": 0,
+      "totalBytes": 10711,
+      "limitBytes": 11264,
+      "over": false,
+      "note": "FlameGraph + CSS + theme.css"
     },
     {
       "name": "svelte-area",

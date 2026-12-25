@@ -48,7 +48,22 @@ const STANDALONE_SPECS = [
   ['sparkline-standalone', 'sparkline', 2560, 'mountSparkline'],
   ['lineage-standalone', 'lineage', 3277, 'renderLineageSVG'],
   ['trace-standalone', 'trace', 3584, 'renderTraceWaterfall'],
-  ['scatter-standalone', 'scatter', 4096, 'renderScatterSVG']
+  ['scatter-standalone', 'scatter', 4096, 'renderScatterSVG'],
+  [
+    'flame-standalone',
+    'flame',
+    4608,
+    'renderFlameGraph, parseFoldedStacks, layoutFlame',
+    'renderFlameGraph + parseFoldedStacks + layoutFlame (SSR, 0 DOM refs)',
+    true
+  ],
+  [
+    'flame-interactive',
+    'flame',
+    10240,
+    'mountFlameGraph, parseFoldedStacks',
+    'mountFlameGraph (icicle/flame/table/sandwich + zoom + search + tooltip)'
+  ]
 ];
 
 const SVELTE_SPECS = [
@@ -59,6 +74,7 @@ const SVELTE_SPECS = [
   ['svelte-donut', 'donut', 8192, 'svelte/charts/DonutChart.svelte', 'DonutChart'],
   ['svelte-lineage', 'lineage', 9216, 'svelte/charts/LineageGraph.svelte', 'LineageGraph'],
   ['svelte-treemap', 'treemap', 10240, 'svelte/charts/TreemapChart.svelte', 'TreemapChart'],
+  ['svelte-flame', 'flame', 11264, 'svelte/charts/FlameGraph.svelte', 'FlameGraph'],
   ['svelte-area', 'area', 18432, 'svelte/charts/StackedAreaChart.svelte', 'StackedAreaChart'],
   ['svelte-bar', 'bar', 22528, 'svelte/charts/BarChart.svelte', 'BarChart', 'BarChart (9 modes) + CSS + theme.css']
 ];
@@ -74,11 +90,12 @@ const TARGETS = [
     note: 'Server-only HTML/SVG (0 DOM refs)',
     code: entry('ssr/index.js', 'renderToHTML, renderToSVG')
   },
-  ...STANDALONE_SPECS.map(([name, slug, limitJs, sym, note]) => ({
+  ...STANDALONE_SPECS.map(([name, slug, limitJs, sym, note, noDomRefs]) => ({
     name,
     subpath: `cleospark/${slug}`,
     limitJs,
     includeTheme: false,
+    noDomRefs: Boolean(noDomRefs),
     note: note ?? sym,
     code: entry(`${slug}/index.js`, sym)
   })),
@@ -310,12 +327,18 @@ async function main() {
       }
 
       const built = await bundleTarget(work, target);
+      if (target.noDomRefs && built.domRefs.length > 0) {
+        console.error(`${target.name}: FAIL (DOM refs found: ${built.domRefs.join(', ')})`);
+        failed = true;
+        continue;
+      }
       const themeGz = target.includeTheme ? themeBytes : 0;
       const total = built.jsGz + built.cssGz + themeGz;
       const over = total > target.limitJs;
+      const domNote = target.noDomRefs ? ' (0 DOM refs)' : '';
       console.log(
         `${target.name}: js=${built.jsGz} B css=${built.cssGz} B theme=${themeGz} B ` +
-          `total=${total}/${target.limitJs} B [${over ? 'OVER' : 'OK'}]`
+          `total=${total}/${target.limitJs} B${domNote} [${over ? 'OVER' : 'OK'}]`
       );
       if (STRICT && over) failed = true;
       rows.push(
