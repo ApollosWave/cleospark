@@ -106,7 +106,7 @@
     <section id="subpaths" class="sec">
       <h2>Subpaths and live sizes</h2>
       <p>
-        Sizes below are read live from <code>benchmarks-data.json</code> (gzip level 9, <code>es2022</code>,
+        Sizes below are read from <code>benchmarks-data.json</code> (gzip level 9, <code>es2022</code>,
         <code>svelte</code> externalized, <code>theme.css</code> is
         <code>{D.fmtBytes(D.BENCHMARKS_META.themeCssBytes)}</code>).
       </p>
@@ -138,8 +138,9 @@
         </div>
       {/each}
       <p class="meta">
-        Generated {D.BENCHMARKS_META.generatedAt} on {D.BENCHMARKS_META.environment.cpu} (Node
-        <code>{D.BENCHMARKS_META.environment.node}</code>). Run <code>bun run size:write</code> to refresh.
+        Generated {D.BENCHMARKS_META.generatedAt} on {D.BENCHMARKS_META.environment.cpu} (<code
+          >{D.BENCHMARKS_META.environment.runtime}</code
+        >). Run <code>bun run size:write</code> to refresh.
       </p>
     </section>
 

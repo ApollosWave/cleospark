@@ -11,8 +11,8 @@
   <div class="bench-head">
     <h2>Measured benchmarks</h2>
     <p>
-      Live numbers from this build on {environment.cpu} (<code>{environment.platform}</code>, Node
-      <code>{environment.node}</code>). Zero <code>&lt;canvas&gt;</code> elements in SSR output.
+      Measured on {environment.cpu} (<code>{environment.platform}</code>, <code>{environment.runtime}</code>). Zero
+      <code>&lt;canvas&gt;</code> elements in SSR output.
     </p>
   </div>
 
@@ -77,9 +77,8 @@
   </div>
 
   <p class="bench-foot">
-    Generated {generatedAt} with <code>npm run size:write</code> and <code>npm run bench</code>. Sizes use Vite (<code>
-      es2022
-    </code
+    Generated {generatedAt} with <code>bun run size:write</code> and <code>bun run bench</code>. Sizes use Vite (<code
+      >es2022</code
     >) and esbuild minify with <code>svelte</code> externalized (<code>theme.css</code> is
     <code>{fmtBytes(themeCssBytes)}</code>). Speed tests run 30 warm passes after 1 cold pass (20 warm passes for
     quadtree build).

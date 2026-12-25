@@ -169,7 +169,7 @@ function makeMapData() {
 function main() {
   const writePath = parseWritePath(ROOT);
   if (!existsSync(WORLD_PATH)) {
-    throw new Error(`Missing ${WORLD_PATH}. Run "npm run package" first.`);
+    throw new Error(`Missing ${WORLD_PATH}. Run "bun run package" first.`);
   }
 
   const lineSpec = { kind: 'line', ariaLabel: 'Weekly visits', data: makeSeriesData(6, 100) };

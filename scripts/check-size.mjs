@@ -232,6 +232,10 @@ async function bundleTarget(work, target) {
   return { jsGz, cssGz, domRefs: [...new Set(domRefs)] };
 }
 
+export function detectRuntime(versions = process.versions, nodeVersion = process.version) {
+  return versions.bun ? `Bun ${versions.bun}` : `Node ${nodeVersion}`;
+}
+
 export function mergeBenchmarkData(writePath, patch) {
   const existing = existsSync(writePath) ? JSON.parse(readFileSync(writePath, 'utf8')) : {};
   const cpuModel = cpus()[0]?.model?.trim() ?? 'unknown';
@@ -240,7 +244,7 @@ export function mergeBenchmarkData(writePath, patch) {
     environment: {
       cpu: cpuModel,
       platform: `${process.platform}-${process.arch}`,
-      node: process.version
+      runtime: detectRuntime()
     },
     themeCssBytes: patch.themeCssBytes ?? (typeof existing.themeCssBytes === 'number' ? existing.themeCssBytes : 0),
     sizes: patch.sizes ?? (Array.isArray(existing.sizes) ? existing.sizes : []),
